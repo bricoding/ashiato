@@ -79,7 +79,7 @@
     "@ashiato/core": "workspace:^"
   },
   "devDependencies": {
-    "@storybook/web-components": "10.6.8",
+    "@storybook/web-components": "11.0.2",
     "@storybook/web-components-vite": "10.6.8",
     "@types/node": "^26.6.6",
     "@types/react": "19.3.0",
