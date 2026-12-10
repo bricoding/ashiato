@@ -1,0 +1,160 @@
+{
+  "log": {
+    "phrases": [
+      {
+        "at": 1795673207913,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing, window"
+      },
+      {
+        "at": 1795673207916,
+        "text": "Tidemark screen-reader fixture, document"
+      },
+      {
+        "at": 1795673207919,
+        "text": "main landmark, heading, level 1, Fixture shop"
+      },
+      {
+        "at": 1795673207937,
+        "text": "Connected as controlled computer"
+      },
+      {
+        "at": 1795673209458,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing"
+      },
+      {
+        "at": 1795673209681,
+        "text": "Where the person is, button"
+      },
+      {
+        "at": 1795673211229,
+        "text": "heading, level 1, Fixture shop"
+      },
+      {
+        "at": 1795673218248,
+        "text": "2 changes by Test agent, region, list, with 1 item, Keep: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673219274,
+        "text": "Undo: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673220372,
+        "text": "list, with 1 item, Go to confirm: Place the order, button"
+      },
+      {
+        "at": 1795673221473,
+        "text": "OTHER CHANGES (1), button, collapsed"
+      },
+      {
+        "at": 1795673222556,
+        "text": "expanded"
+      },
+      {
+        "at": 1795673223687,
+        "text": "list, with 1 item, Undo: Added Sourdough loaf, button"
+      },
+      {
+        "at": 1795673224757,
+        "text": "Undo all 2 changes, button"
+      },
+      {
+        "at": 1795673225824,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing, region"
+      },
+      {
+        "at": 1795673225841,
+        "text": "Tab search, button, collapsed"
+      }
+    ],
+    "marks": [
+      {
+        "at": 1795673211234,
+        "kind": "batchstart"
+      },
+      {
+        "at": 1795673214056,
+        "kind": "batchend"
+      },
+      {
+        "at": 1795673218149,
+        "kind": "walk"
+      }
+    ],
+    "announced": []
+  },
+  "records": [
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "line-bread",
+        "label": "Sourdough loaf"
+      },
+      "id": "92fed05c-2bb4-41da-ab83-1db231da679f",
+      "batch": "f06f8e70-807a-46f4-9212-74412a8b00f5",
+      "seq": 1,
+      "intent": "Restock the kitchen",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Sourdough loaf",
+      "afterText": "1 loaf",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673211935
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "line-almond",
+        "label": "Almond milk"
+      },
+      "id": "cc2aea79-0aff-47f6-844f-bb1d31c18391",
+      "batch": "f06f8e70-807a-46f4-9212-74412a8b00f5",
+      "seq": 2,
+      "intent": "Restock the kitchen",
+      "action": "cart.substitute",
+      "risk": "reversible",
+      "summary": "Swapped oat milk for almond milk",
+      "beforeText": "2 × oat",
+      "afterText": "2 cartons",
+      "flag": {
+        "reason": "Oat milk was out of stock."
+      },
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673212650
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "order",
+        "label": "Checkout"
+      },
+      "id": "c6082c56-1082-4f29-a2ee-b35ec962999f",
+      "batch": "f06f8e70-807a-46f4-9212-74412a8b00f5",
+      "seq": 3,
+      "intent": "Restock the kitchen",
+      "action": "order.place",
+      "risk": "irreversible",
+      "summary": "Place the order",
+      "afterText": "Saturday delivery",
+      "status": "pending",
+      "reviewed": false,
+      "at": 1795673213352
+    }
+  ],
+  "expect": [
+    "sr-summary-once"
+  ]
+}

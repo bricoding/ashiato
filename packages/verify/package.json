@@ -1,0 +1,28 @@
+{
+  "name": "@ashiato/verify",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./reply": "./src/reply.ts"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@ashiato/elements": "workspace:*",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

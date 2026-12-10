@@ -1,0 +1,31 @@
+{
+  "name": "@ashiato/example-grocery",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./tools": "./src/tools.ts",
+    "./order-guard": "./src/order-guard.ts",
+    "./passkey": "./server/webauthn.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:*",
+    "@ashiato/elements": "workspace:*",
+    "@ashiato/webmcp": "workspace:*"
+  },
+  "devDependencies": {
+    "@ashiato/verify": "workspace:*",
+    "@playwright/test": "^1.65.1",
+    "@simplewebauthn/server": "^14.1.0",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

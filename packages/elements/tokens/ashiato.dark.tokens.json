@@ -1,0 +1,53 @@
+{
+  "$description": "Ashiato dark values: only the page tokens that change from ashiato.tokens.json. The inks and the panels are the same on a light and a dark store. Applied under prefers-color-scheme: dark and data-theme=\"dark\".",
+  "ashi": {
+    "agent-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1804, 0.0863, 0.1333],
+        "hex": "#2e1622"
+      }
+    },
+    "flag-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0549, 0.1647, 0.1804],
+        "hex": "#0e2a2e"
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0549, 0.0471, 0.0784],
+        "hex": "#0e0c14"
+      }
+    },
+    "text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.949, 0.9412, 0.9255],
+        "hex": "#f2f0ec"
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.651, 0.6235, 0.7216],
+        "hex": "#a69fb8"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1725, 0.149, 0.251],
+        "hex": "#2c2640"
+      }
+    }
+  }
+}

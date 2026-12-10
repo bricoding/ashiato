@@ -1,0 +1,367 @@
+{
+  "log": {
+    "phrases": [
+      {
+        "at": 1795673144026,
+        "text": "Tidemark grocery example, document"
+      },
+      {
+        "at": 1795673144029,
+        "text": "banner landmark, DESIGN PATTERN LIBRARY WORKING PROTOTYPE"
+      },
+      {
+        "at": 1795673144057,
+        "text": "Connected as controlled computer"
+      },
+      {
+        "at": 1795673144362,
+        "text": "Tidemark grocery example - Google Chrome for Testing"
+      },
+      {
+        "at": 1795673144587,
+        "text": "main landmark"
+      },
+      {
+        "at": 1795673144590,
+        "text": "Live demo, region"
+      },
+      {
+        "at": 1795673144593,
+        "text": "BRAND, grouping"
+      },
+      {
+        "at": 1795673144597,
+        "text": "Fresh Market, radio button, checked, 1 of 2"
+      },
+      {
+        "at": 1795673147196,
+        "text": "Replay agent run, button"
+      },
+      {
+        "at": 1795673155390,
+        "text": "Shopping agent made 8 changes to your cart. 1 needs your review. Checkout is waiting for you."
+      },
+      {
+        "at": 1795673159511,
+        "text": "8 changes by Shopping agent, region"
+      },
+      {
+        "at": 1795673159513,
+        "text": "list"
+      },
+      {
+        "at": 1795673159517,
+        "text": "Keep: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673160528,
+        "text": "Undo: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673161745,
+        "text": "list"
+      },
+      {
+        "at": 1795673161746,
+        "text": "Review order: Place the order, button"
+      },
+      {
+        "at": 1795673162854,
+        "text": "OTHER CHANGES (7), button, collapsed, 1 of 1"
+      },
+      {
+        "at": 1795673163922,
+        "text": "expanded"
+      },
+      {
+        "at": 1795673165019,
+        "text": "list"
+      },
+      {
+        "at": 1795673165021,
+        "text": "Undo: Added Sourdough loaf, button"
+      },
+      {
+        "at": 1795673166143,
+        "text": "Undo: Added Free-range eggs, button"
+      },
+      {
+        "at": 1795673167234,
+        "text": "Undo: Added Baby spinach, button"
+      },
+      {
+        "at": 1795673168427,
+        "text": "Undo: Added Greek yogurt, button"
+      },
+      {
+        "at": 1795673169707,
+        "text": "Undo: Added Coffee beans, medium, button"
+      },
+      {
+        "at": 1795673170831,
+        "text": "Undo: Added Bananas, button"
+      },
+      {
+        "at": 1795673171921,
+        "text": "Undo: Free-range eggs: 1 to 2 dozen, button"
+      },
+      {
+        "at": 1795673173010,
+        "text": "Undo all 8 changes, button"
+      },
+      {
+        "at": 1795673174203,
+        "text": "Enrolment code, edit, blank"
+      }
+    ],
+    "marks": [
+      {
+        "at": 1795673148725,
+        "kind": "batchstart"
+      },
+      {
+        "at": 1795673147162,
+        "kind": "key",
+        "end": 1795673150481
+      },
+      {
+        "at": 1795673155305,
+        "kind": "batchend"
+      },
+      {
+        "at": 1795673159396,
+        "kind": "walk"
+      }
+    ],
+    "announced": [
+      "Shopping agent made 8 changes to your cart. 1 needs your review. Checkout is waiting for you."
+    ]
+  },
+  "records": [
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "history",
+        "label": "Past orders"
+      },
+      "id": "02588daa-8323-4095-ab01-339401445a10",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 1,
+      "intent": "Reorder my usual groceries",
+      "action": "history.read",
+      "risk": "read",
+      "summary": "Read past orders",
+      "status": "done",
+      "reviewed": false,
+      "at": 1795673149375
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "line-sourdough",
+        "label": "Sourdough loaf"
+      },
+      "id": "bcb3c32d-ed20-4605-a7ee-9f5a04c3b625",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 2,
+      "intent": "Reorder my usual groceries",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Sourdough loaf",
+      "afterText": "1 × loaf",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673150030
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "line-eggs",
+        "label": "Free-range eggs"
+      },
+      "id": "f2962337-1f4f-4ae0-a6a5-9771853f0da7",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 3,
+      "intent": "Reorder my usual groceries",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Free-range eggs",
+      "afterText": "1 × dozen",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673150688
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "line-spinach",
+        "label": "Baby spinach"
+      },
+      "id": "8d4b66cb-ff37-4776-9c2a-7292a4cd05f8",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 4,
+      "intent": "Reorder my usual groceries",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Baby spinach",
+      "afterText": "1 × bag",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673151343
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "line-yogurt",
+        "label": "Greek yogurt"
+      },
+      "id": "740c5d3f-7295-4db2-8b00-6731c7b2c6de",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 5,
+      "intent": "Reorder my usual groceries",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Greek yogurt",
+      "afterText": "2 × tub",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673151998
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "line-coffee",
+        "label": "Coffee beans, medium"
+      },
+      "id": "a2ad7fb3-5bac-43ba-9c53-a8416e2d9f1d",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 6,
+      "intent": "Reorder my usual groceries",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Coffee beans, medium",
+      "afterText": "1 × bag",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673152655
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "line-bananas",
+        "label": "Bananas"
+      },
+      "id": "1809f65d-2bfd-4c77-9352-d44b344e37dc",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 7,
+      "intent": "Reorder my usual groceries",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Bananas",
+      "afterText": "1 × bunch",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673153312
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "line-almond-milk",
+        "label": "Almond milk"
+      },
+      "id": "3b24b614-86f1-4ed4-b984-cb37400b49ee",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 8,
+      "intent": "Reorder my usual groceries",
+      "action": "cart.substitute",
+      "risk": "reversible",
+      "summary": "Swapped oat milk for almond milk",
+      "beforeText": "2 × Oat milk",
+      "afterText": "2 × Almond milk",
+      "flag": {
+        "reason": "Oat milk is out of stock, so the agent picked almond milk."
+      },
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673153971
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "line-eggs",
+        "label": "Free-range eggs"
+      },
+      "id": "7684ef78-d6f9-46d8-ba0a-8ec274f29227",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 9,
+      "intent": "Reorder my usual groceries",
+      "action": "cart.setQty",
+      "risk": "reversible",
+      "summary": "Free-range eggs: 1 to 2 dozen",
+      "beforeText": "1 dozen",
+      "afterText": "2 dozen",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673154628
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Shopping agent",
+        "via": "webmcp"
+      },
+      "target": {
+        "id": "order",
+        "label": "Order"
+      },
+      "id": "23bfb9c5-0a41-470e-b24f-73a358e319ef",
+      "batch": "13587dae-72de-4872-9044-ceeed54d87c6",
+      "seq": 10,
+      "intent": "Reorder my usual groceries",
+      "action": "order.place",
+      "risk": "irreversible",
+      "summary": "Place the order",
+      "afterText": "Checkout",
+      "status": "pending",
+      "reviewed": false,
+      "at": 1795673155291
+    }
+  ],
+  "expect": []
+}

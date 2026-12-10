@@ -1,0 +1,32 @@
+{
+  "name": "ashiato",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "pnpm -r --filter '!@ashiato/history' --filter '!@ashiato/verify-sr' test",
+    "test:on-hold": "ASHIATO_ON_HOLD=1 pnpm --filter @ashiato/history --filter @ashiato/verify-sr --filter @ashiato/verify --filter @ashiato/example-grocery test",
+    "typecheck": "pnpm -r typecheck",
+    "build:tokens": "node scripts/build-tokens.ts",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "format:fix": "sh -c 'oxfmt \"$@\"; oxlint --fix \"$@\"; oxfmt \"$@\"' --",
+    "build": "pnpm --filter @ashiato/core --filter @ashiato/elements --filter @ashiato/webmcp build",
+    "check:packages": "node scripts/check-packages.ts",
+    "skillex:check": "skillex test validate --check",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "release": "pnpm build && changeset publish"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@atheory-ai/skillex": "0.15.0",
+    "@changesets/cli": "3.1.0",
+    "@oxlint/plugins": "1.96.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "publint": "0.3.25"
+  },
+  "packageManager": "pnpm@11.5.0"
+}

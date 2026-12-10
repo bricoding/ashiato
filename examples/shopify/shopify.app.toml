@@ -1,0 +1,12 @@
+# Filled in by `shopify app config link` (B, with B's Partner account). Never commit a secret here:
+# this file holds only the public client_id and app settings.
+client_id = ""
+name = "Ashiato test"
+application_url = "https://example.com"
+embedded = false
+
+[access_scopes]
+scopes = ""
+
+[build]
+include_config_on_deploy = true

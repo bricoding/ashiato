@@ -1,0 +1,170 @@
+{
+  "log": {
+    "phrases": [
+      {
+        "at": 1795673231842,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing, window"
+      },
+      {
+        "at": 1795673231850,
+        "text": "Tidemark screen-reader fixture, document"
+      },
+      {
+        "at": 1795673231854,
+        "text": "main landmark, heading, level 1, Fixture shop"
+      },
+      {
+        "at": 1795673231881,
+        "text": "Connected as controlled computer"
+      },
+      {
+        "at": 1795673232373,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing"
+      },
+      {
+        "at": 1795673232513,
+        "text": "Where the person is, button"
+      },
+      {
+        "at": 1795673234104,
+        "text": "heading, level 1, Fixture shop"
+      },
+      {
+        "at": 1795673236969,
+        "text": "Test agent made 2 changes to your cart. Checkout is waiting for you."
+      },
+      {
+        "at": 1795673238462,
+        "text": "Test agent made 2 changes to your cart. Checkout is waiting for you."
+      },
+      {
+        "at": 1795673241145,
+        "text": "2 changes by Test agent, region, list, with 1 item, Keep: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673242127,
+        "text": "Undo: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673243234,
+        "text": "list, with 1 item, Go to confirm: Place the order, button"
+      },
+      {
+        "at": 1795673244337,
+        "text": "OTHER CHANGES (1), button, collapsed"
+      },
+      {
+        "at": 1795673245432,
+        "text": "expanded"
+      },
+      {
+        "at": 1795673246562,
+        "text": "list, with 1 item, Undo: Added Sourdough loaf, button"
+      },
+      {
+        "at": 1795673247638,
+        "text": "Undo all 2 changes, button"
+      },
+      {
+        "at": 1795673248703,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing, region"
+      },
+      {
+        "at": 1795673248721,
+        "text": "Tab search, button, collapsed"
+      }
+    ],
+    "marks": [
+      {
+        "at": 1795673234109,
+        "kind": "batchstart"
+      },
+      {
+        "at": 1795673236930,
+        "kind": "batchend"
+      },
+      {
+        "at": 1795673240998,
+        "kind": "walk"
+      }
+    ],
+    "announced": [
+      "Test agent made 2 changes to your cart. Checkout is waiting for you."
+    ]
+  },
+  "records": [
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "line-bread",
+        "label": "Sourdough loaf"
+      },
+      "id": "ebe7479e-5d74-461d-acf3-9c9247f5b9e0",
+      "batch": "0cbb536b-233a-4cf6-b489-4d66642b2e7e",
+      "seq": 1,
+      "intent": "Restock the kitchen",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Sourdough loaf",
+      "afterText": "1 loaf",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673234810
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "line-almond",
+        "label": "Almond milk"
+      },
+      "id": "7801434c-c563-490e-b110-24612a6bd689",
+      "batch": "0cbb536b-233a-4cf6-b489-4d66642b2e7e",
+      "seq": 2,
+      "intent": "Restock the kitchen",
+      "action": "cart.substitute",
+      "risk": "reversible",
+      "summary": "Swapped oat milk for almond milk",
+      "beforeText": "2 × oat",
+      "afterText": "2 cartons",
+      "flag": {
+        "reason": "Oat milk was out of stock."
+      },
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673235524
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "order",
+        "label": "Checkout"
+      },
+      "id": "dee27078-3c09-4406-9551-bf4295168b04",
+      "batch": "0cbb536b-233a-4cf6-b489-4d66642b2e7e",
+      "seq": 3,
+      "intent": "Restock the kitchen",
+      "action": "order.place",
+      "risk": "irreversible",
+      "summary": "Place the order",
+      "afterText": "Saturday delivery",
+      "status": "pending",
+      "reviewed": false,
+      "at": 1795673236227
+    }
+  ],
+  "expect": [
+    "sr-summary-once"
+  ]
+}

@@ -1,0 +1,16 @@
+name: ashiato-repo
+version: 1.0.0
+description: Repo-wide rules for working in the Ashiato repository.
+
+skills:
+  - file: repo-rules.md
+    activate-when:
+      files-present:
+        - pnpm-workspace.yaml
+    scope: repo
+
+  - file: on-hold-work.md
+    activate-when:
+      files-present:
+        - pnpm-workspace.yaml
+    scope: repo

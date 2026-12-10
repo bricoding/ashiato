@@ -1,0 +1,58 @@
+name: Screen reader
+# WP5b (D38, D44): the grocery story and the @ashiato/verify-sr fixture variants under real NVDA.
+# Non-blocking until it has passed three runs in a row. The setup changes the runner's accessibility
+# settings, which is why this only ever runs on a throwaway GitHub-hosted runner, never locally.
+# Nightly, by hand, or on a PR labelled `a11y`. Never on push.
+on:
+  schedule:
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screen-reader-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nvda:
+    # `github.event.repository` isn't guaranteed on `schedule`, so this checks the repo name.
+    if: ${{ github.repository == 'bricoding/ashiato' && !github.event.repository.private && (github.event_name != 'pull_request' || github.event.label.name == 'a11y') }}
+    runs-on: windows-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    env:
+      ASHIATO_SR_PORT: "4321"
+      ASHIATO_GROCERY_PORT: "4322"
+      ASHIATO_GROCERY_ENROL_CODE: ci-enrol-code
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # guidepup/setup-action is archived; Guidepup's own NVDA workflow uses the CLI, pinned.
+      - run: npx -y --min-release-age=0 --ignore-scripts=false @guidepup/setup@0.29.3 setup --ci
+      - run: pnpm install --frozen-lockfile
+      # NVDA assets matching this package's @guidepup/guidepup version.
+      - run: npx -y --min-release-age=0 --ignore-scripts=false @guidepup/setup@0.29.3 install nvda
+        working-directory: packages/verify-sr
+      - run: pnpm exec playwright install chromium
+        working-directory: packages/verify-sr
+      # The harness with a fake reader first (ports 4323-4324): a harness or fixture bug fails here, not under NVDA.
+      - run: pnpm --dir packages/verify-sr test:harness
+      - run: pnpm test:sr
+        working-directory: packages/verify-sr
+      # Phrase logs (*.phrases.json), Playwright traces and any setup recordings.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screen-reader-nvda
+          path: |
+            packages/verify-sr/test-results/**/*
+            **/recordings/**/*
+          if-no-files-found: warn

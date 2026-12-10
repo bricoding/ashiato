@@ -1,0 +1,108 @@
+{
+  "name": "@ashiato/elements",
+  "version": "0.0.0",
+  "description": "Framework-free web components (ashi-mark, ashi-review, ashi-announcer) that show what an AI agent changed and let the person review and undo it.",
+  "keywords": [
+    "accessibility",
+    "ai-agents",
+    "custom-elements",
+    "undo",
+    "web-components",
+    "webmcp"
+  ],
+  "homepage": "https://github.com/bricoding/ashiato/tree/main/packages/elements#readme",
+  "bugs": {
+    "url": "https://github.com/bricoding/ashiato/issues"
+  },
+  "license": "MIT",
+  "author": "bricoding",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bricoding/ashiato.git",
+    "directory": "packages/elements"
+  },
+  "files": [
+    "dist",
+    "src",
+    "dist-tokens",
+    "tokens/ashiato.tokens.json",
+    "ashiato.manifest.json",
+    "skillex/public"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/on-hold.js",
+    "./src/index.ts",
+    "./src/on-hold.ts",
+    "./dist-tokens/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./on-hold": "./src/on-hold.ts",
+    "./jsx": {
+      "types": "./src/jsx.d.ts"
+    },
+    "./tokens.css": "./dist-tokens/ashiato.css",
+    "./tokens.json": "./tokens/ashiato.tokens.json",
+    "./manifest.json": "./ashiato.manifest.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./on-hold": {
+        "types": "./dist/on-hold.d.ts",
+        "import": "./dist/on-hold.js",
+        "default": "./dist/on-hold.js"
+      },
+      "./jsx": {
+        "types": "./dist/jsx.d.ts"
+      },
+      "./tokens.css": "./dist-tokens/ashiato.css",
+      "./tokens.json": "./tokens/ashiato.tokens.json",
+      "./manifest.json": "./ashiato.manifest.json"
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/jsx.d.ts dist/jsx.d.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build --quiet"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@storybook/web-components": "10.6.8",
+    "@storybook/web-components-vite": "10.6.8",
+    "@types/node": "^26.6.6",
+    "@types/react": "19.3.0",
+    "@vitest/browser-playwright": "^5.1.1",
+    "lit": "3.3.3",
+    "playwright": "^1.65.1",
+    "storybook": "10.6.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1",
+    "vue": "3.5.46"
+  },
+  "peerDependencies": {
+    "@types/react": ">=19",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "skillex": true
+}

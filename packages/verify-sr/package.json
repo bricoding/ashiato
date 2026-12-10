@@ -1,0 +1,33 @@
+{
+  "name": "@ashiato/verify-sr",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./run": "./src/run.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:harness": "playwright test -c harness/harness.config.ts",
+    "test:sr": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@ashiato/elements": "workspace:*",
+    "@guidepup/guidepup": "0.40.0",
+    "@guidepup/playwright": "0.21.0",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

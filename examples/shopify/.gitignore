@@ -1,0 +1,2 @@
+# Storefront cookies from `node run7.ts login`. Never commit.
+.auth/

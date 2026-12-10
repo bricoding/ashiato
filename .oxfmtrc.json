@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "ignorePatterns": [
+    ".claude/**",
+    "tools/oxlint/anti-slop/**",
+    "docs/reviews/**",
+    "packages/elements/ashiato.manifest.json",
+    "packages/elements/dist-tokens/**",
+    "examples/shopify/extensions/ashiato/assets/**",
+    "packages/verify-sr/fixtures/logs/**",
+    "**/*.md"
+  ]
+}

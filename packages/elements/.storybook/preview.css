@@ -1,0 +1,32 @@
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+}
+.ashi-preview {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--ashi-surface, #ffffff);
+  color: var(--ashi-text, #111111);
+  font: 15px/1.5 var(--ashi-font, system-ui, sans-serif);
+}
+.ashi-story ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+}
+.ashi-story button {
+  font: inherit;
+}
+html[data-reduced-motion] .ashi-preview * {
+  animation: none !important;
+  transition: none !important;
+}

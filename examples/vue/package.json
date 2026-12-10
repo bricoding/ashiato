@@ -1,0 +1,29 @@
+{
+  "name": "@ashiato/example-vue",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "playwright test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:*",
+    "@ashiato/elements": "workspace:*",
+    "@ashiato/example-grocery": "workspace:*",
+    "@ashiato/example-shared": "workspace:*",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@ashiato/verify": "workspace:*",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "6.0.11",
+    "typescript": "6.0.3",
+    "vite": "^8.3.8",
+    "vue-tsc": "3.3.14"
+  }
+}

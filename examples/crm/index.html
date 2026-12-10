@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ashiato demo: a CRM and its agent</title>
+    <meta
+      name="description"
+      content="A small CRM with an AI agent working in it. Run the agent, then review and undo what it changed."
+    />
+    <style>
+      :root {
+        --bg: #f6f6f7;
+        --card: #ffffff;
+        --ink: #17181c;
+        --ink-2: #3b3e45;
+        --muted: #6a6e77;
+        --line: #e7e7ea;
+        --line-2: #efeff1;
+        --hover: #f6f6f8;
+        --bar: #ffffff;
+        --bar-ink: #17181c;
+        --radius: 8px;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        font-feature-settings: "cv11", "ss03";
+        -webkit-font-smoothing: antialiased;
+        color: var(--ink);
+        background: var(--bg);
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.45;
+        background: var(--bg);
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      /* The demo's own controls, outside the store. */
+      .demo-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        align-items: center;
+        padding: 0.6rem 24px;
+        background: var(--bar);
+        border-block-end: 1px solid var(--line);
+        color: var(--bar-ink);
+        font-size: 13px;
+      }
+      .demo-bar p {
+        margin: 0;
+        flex: 1 1 18rem;
+      }
+      .demo-bar .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        align-items: center;
+      }
+      .demo-bar button {
+        min-block-size: 44px;
+        padding-inline: 14px;
+        border: 1px solid var(--bar-ink);
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+      .demo-bar button.primary {
+        background: var(--bar-ink);
+        color: var(--bar);
+        font-weight: 600;
+      }
+      .demo-bar fieldset {
+        display: flex;
+        gap: 0.9rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .demo-bar legend {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .demo-bar input[type="radio"] {
+        inline-size: 18px;
+        block-size: 18px;
+        margin: 0;
+      }
+      .demo-bar label {
+        display: inline-flex;
+        gap: 0.4rem;
+        align-items: center;
+        min-block-size: 44px;
+        padding-inline-end: 0.25rem;
+        cursor: pointer;
+      }
+      .demo-bar :focus-visible {
+        outline: 2px solid var(--bar-ink);
+        outline-offset: 2px;
+      }
+
+      /* The app: icon rail, page, and (wide) the agent's panel as a third column. */
+      .app {
+        display: grid;
+        grid-template-columns: 4.75rem minmax(0, 1fr);
+        min-block-size: calc(100vh - 58px);
+        padding-block-end: 5rem;
+      }
+      .rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.9rem 0.4rem;
+        background: var(--card);
+        border-inline-end: 1px solid var(--line);
+      }
+      .logo-mark {
+        display: grid;
+        place-items: center;
+        inline-size: 30px;
+        block-size: 30px;
+        margin-block-end: 0.9rem;
+        border-radius: 8px;
+        background: var(--ink);
+        color: #fff;
+      }
+      .rail button {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        inline-size: 100%;
+        padding: 0.45rem 0.2rem 0.35rem;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .rail button:hover {
+        background: var(--hover);
+        color: var(--ink);
+      }
+      .rail button[aria-current="page"] {
+        background: #efeff2;
+        color: var(--ink);
+      }
+      .rail svg {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+      .rail button:focus-visible,
+      .crow .who:focus-visible,
+      .search input:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 1px;
+      }
+      .content {
+        min-inline-size: 0;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.65rem 1.5rem;
+        background: var(--card);
+        border-block-end: 1px solid var(--line);
+      }
+      .crumbs {
+        display: flex;
+        gap: 0.4rem;
+        align-items: center;
+        color: var(--muted);
+      }
+      .crumbs [aria-current] {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .search {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        inline-size: min(17rem, 40%);
+        padding: 0 0.6rem;
+        block-size: 30px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--muted);
+      }
+      .search svg {
+        flex: none;
+        inline-size: 14px;
+        block-size: 14px;
+      }
+      .search input {
+        flex: 1;
+        min-inline-size: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+      }
+      .search input:focus-visible {
+        outline: 0;
+      }
+      .search:focus-within {
+        border-color: var(--ink);
+      }
+      .search kbd {
+        padding: 0 5px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--card);
+        font: inherit;
+        font-size: 11px;
+      }
+      main {
+        padding: 1.25rem 1.5rem;
+        min-inline-size: 0;
+        display: grid;
+        gap: 1rem;
+        align-content: start;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+      }
+      .head-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+      }
+      .sub {
+        margin: 0;
+        color: var(--muted);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
+      /* The assistant: a separate app window above the site, with the look of a coding-agent harness
+         (title bar, transcript with tool-call lines, a footer with the send button) in the page's light theme. */
+      .agent {
+        margin: 1rem 24px 1rem;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        box-shadow: 0 1px 2px rgba(20, 20, 30, 0.06);
+        overflow: hidden;
+      }
+      .agent-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0.9rem;
+        background: #f1f1f4;
+        border-block-end: 1px solid var(--line);
+      }
+      .agent-dots {
+        display: flex;
+        gap: 6px;
+      }
+      .agent-dots i {
+        inline-size: 10px;
+        block-size: 10px;
+        border-radius: 50%;
+        background: #d4d5da;
+      }
+      .agent-title h2 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .agent-where {
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .agent-body {
+        display: grid;
+        gap: 0.6rem;
+        align-content: start;
+        max-block-size: 13rem;
+        overflow-y: auto;
+        padding: 0.85rem 0.9rem;
+      }
+      .agent-body:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: -2px;
+      }
+      .turn {
+        display: grid;
+        grid-template-columns: 4.6rem minmax(0, 1fr);
+        gap: 0.5rem;
+        margin: 0;
+        font-size: 13.5px;
+        max-inline-size: 78ch;
+      }
+      .turn .who {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        padding-block-start: 0.12rem;
+      }
+      .turn.you > span:last-child {
+        color: var(--ink-2);
+      }
+      .calls {
+        margin-inline-start: 5.1rem;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .calls summary {
+        display: flex;
+        align-items: center;
+        min-block-size: 44px;
+        cursor: pointer;
+      }
+      .calls summary::marker {
+        content: "";
+      }
+      .calls summary::after {
+        content: "Show";
+        margin-inline-start: 0.6rem;
+        text-decoration: underline;
+      }
+      .calls[open] summary::after {
+        content: "Hide";
+      }
+      .calls summary:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .steps {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0 0 0.5rem;
+        list-style: none;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .steps:empty {
+        display: none;
+      }
+      .steps li {
+        display: flex;
+        gap: 0.5rem;
+        align-items: baseline;
+        min-inline-size: 0;
+      }
+      .steps b {
+        flex: none;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .steps .args {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .steps .result {
+        flex: none;
+        color: #0e7783;
+      }
+      .steps .result.hold {
+        color: #8a5300;
+      }
+      .steps .result.sent {
+        color: #b3261e;
+      }
+      .agent-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.5rem 0.9rem;
+        border-block-start: 1px solid var(--line);
+        background: #fbfbfc;
+      }
+      .agent-note {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .agent-foot button {
+        min-block-size: 44px;
+        padding-inline: 16px;
+        border: 1px solid var(--ink);
+        border-radius: 6px;
+        background: var(--ink);
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .agent-foot button:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      #gate {
+        margin: 0;
+        padding: 0.65rem 0.85rem;
+        border: 1px solid #f0dcb4;
+        border-inline-start: 3px solid #f5a742;
+        border-radius: var(--radius);
+        background: #fff9ec;
+        max-inline-size: 70ch;
+      }
+      #gate:focus {
+        outline: 2px solid var(--ink);
+      }
+      #plain-note {
+        margin: 0;
+        padding: 0.65rem 0.85rem;
+        border: 1px solid var(--line);
+        border-inline-start: 3px solid #b4b8c2;
+        border-radius: var(--radius);
+        background: var(--card);
+        max-inline-size: 70ch;
+      }
+
+      /* Tables. Each marked row is the ashi-mark itself (light DOM), so its tag sits inside the row. */
+      .table {
+        container-type: inline-size;
+        overflow: hidden;
+      }
+      ul.rows {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      ul.rows > li + li {
+        border-block-start: 1px solid var(--line-2);
+      }
+      ul.rows ashi-mark.row {
+        display: grid;
+        align-items: center;
+        column-gap: 0.75rem;
+        padding: 0.55rem 1rem 0.55rem 0.8rem;
+        border-inline-start-width: 3px;
+        border-radius: 0;
+      }
+      ul.rows ashi-mark.row:hover {
+        background-color: var(--hover);
+      }
+      ul.rows ashi-mark.row:is([data-state-agent-flagged], :state(agent-flagged)) {
+        background-color: #ebf6f7;
+      }
+      /* Changes are marked, not shouted. A changed row has the stripe and a plain text tag with a small dot; only
+         the one row that needs the person (flagged) gets a wash and an outlined tag, so it is the one that stands
+         out. Provenance is by form (stripe, dot or diamond, the words), never colour alone. */
+      ul.rows {
+        --ashi-agent-wash: transparent;
+      }
+      .row > .ashi-mark-badge {
+        margin: 0;
+        justify-self: start;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 450;
+        padding: 0;
+        background: transparent;
+        color: var(--muted);
+        border-color: transparent;
+      }
+      .row > .ashi-mark-badge::before {
+        border-color: var(--ashi-agent-ink, #e8578c);
+      }
+      ul.rows ashi-mark.row:is([data-state-agent-flagged], :state(agent-flagged)) > .ashi-mark-badge {
+        padding: 1px 7px;
+        background: #fff;
+        color: #0e5f69;
+        font-weight: 500;
+        border-color: #1c9aa8;
+      }
+      /* The diamond is the dot's square turned 45 degrees, so a smaller square keeps it the dot's size. */
+      ul.rows ashi-mark.row:is([data-state-agent-flagged], :state(agent-flagged)) > .ashi-mark-badge::before {
+        border-color: currentColor;
+        inline-size: 6px;
+        block-size: 6px;
+        margin-inline: 1px;
+      }
+      ul.rows ashi-mark.row:is([data-state-reviewed], :state(reviewed)) > .ashi-mark-badge {
+        color: var(--muted);
+        border-color: var(--line);
+      }
+      .deal {
+        grid-template-columns: minmax(0, 1fr) 7.5rem 5rem 8.5rem 13.5rem;
+      }
+      .th {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 7.5rem 5rem 8.5rem 13.5rem;
+        column-gap: 0.75rem;
+        padding: 0.45rem 1rem 0.45rem calc(0.8rem + 3px);
+        border-block-end: 1px solid var(--line);
+        background: #fbfbfc;
+        color: var(--muted);
+        font-size: 11.5px;
+        font-weight: 500;
+      }
+      .th .num,
+      .num {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+      }
+      .cell-name {
+        min-inline-size: 0;
+      }
+      .cell-name strong {
+        display: block;
+        font-weight: 550;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cell-name small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .owner {
+        display: flex;
+        gap: 0.45rem;
+        align-items: center;
+        min-inline-size: 0;
+      }
+      .owner span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .amount {
+        font-variant-numeric: tabular-nums;
+        font-weight: 550;
+        text-align: end;
+      }
+      .pill {
+        display: inline-flex;
+        gap: 0.4rem;
+        align-items: center;
+        padding: 1px 8px 1px 7px;
+        border-radius: 999px;
+        background: var(--pill-bg);
+        color: var(--pill-ink);
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .pill::before {
+        content: "";
+        inline-size: 6px;
+        block-size: 6px;
+        border-radius: 50%;
+        background: var(--pill-dot);
+      }
+      .st-lead {
+        --pill-bg: #eef0f3;
+        --pill-ink: #454b57;
+        --pill-dot: #8b93a1;
+      }
+      .st-qualified {
+        --pill-bg: #e8f1fd;
+        --pill-ink: #20509c;
+        --pill-dot: #3b82e0;
+      }
+      .st-proposal {
+        --pill-bg: #f0eafc;
+        --pill-ink: #55359a;
+        --pill-dot: #8b5cf0;
+      }
+      .st-negotiation {
+        --pill-bg: #fdf1dd;
+        --pill-ink: #8a5300;
+        --pill-dot: #e8940c;
+      }
+      .st-on-hold {
+        --pill-bg: #fde9ea;
+        --pill-ink: #9a2a35;
+        --pill-dot: #e0525e;
+      }
+      .st-closed-won {
+        --pill-bg: #e2f5ea;
+        --pill-ink: #1d6b3d;
+        --pill-dot: #26a05a;
+      }
+      .av {
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        inline-size: 24px;
+        block-size: 24px;
+        border-radius: 50%;
+        background: var(--av-bg);
+        color: var(--av-ink);
+        font-size: 10.5px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+      .av.lg {
+        inline-size: 44px;
+        block-size: 44px;
+        font-size: 15px;
+      }
+      .av-0 {
+        --av-bg: #e3ecff;
+        --av-ink: #2a4a9a;
+      }
+      .av-1 {
+        --av-bg: #fde4ee;
+        --av-ink: #9a2c58;
+      }
+      .av-2 {
+        --av-bg: #dff3e9;
+        --av-ink: #1f6a45;
+      }
+      .av-3 {
+        --av-bg: #fdecd3;
+        --av-ink: #8a5214;
+      }
+      .av-4 {
+        --av-bg: #ece5fb;
+        --av-ink: #523a96;
+      }
+      .av-5 {
+        --av-bg: #dcf0f3;
+        --av-ink: #1d6270;
+      }
+
+      .contacts {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+        gap: 1rem;
+        align-items: start;
+      }
+      .crow {
+        grid-template-columns: minmax(0, 1fr) 4.5rem 10.5rem;
+        cursor: pointer;
+      }
+      .crow .who {
+        all: unset;
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+        min-inline-size: 0;
+        cursor: pointer;
+      }
+      .crow .who:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .crow[data-selected="true"] {
+        box-shadow: inset 0 0 0 1px var(--ink-2);
+      }
+      .quiet {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        text-align: end;
+      }
+      .detail {
+        padding: 1rem;
+      }
+      .detail header {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .detail h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .detail p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .detail h3 {
+        margin: 1rem 0 0.4rem;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .detail ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.4rem;
+      }
+      .detail li {
+        padding: 0.45rem 0.6rem;
+        border: 1px solid var(--line-2);
+        border-radius: 6px;
+        background: #fbfbfc;
+      }
+      .empty {
+        padding: 0.9rem 1rem;
+        color: var(--muted);
+      }
+
+      /* A narrow table (the panel beside it, or a phone): owner as an avatar, the tag on its own line in the row. */
+      @container (max-width: 700px) {
+        .deal,
+        .th {
+          grid-template-columns: minmax(0, 1fr) 7.5rem 5rem 1.75rem;
+        }
+        .owner span:last-child,
+        .th .col-owner {
+          display: none;
+        }
+        .th {
+          display: none;
+        }
+        .row > .ashi-mark-badge {
+          grid-column: 1 / -1;
+          margin-block-start: 0.3rem;
+        }
+        .crow {
+          grid-template-columns: minmax(0, 1fr) 4.5rem;
+        }
+      }
+      @container (max-width: 520px) {
+        .deal {
+          grid-template-columns: minmax(0, 1fr) auto;
+          row-gap: 0.25rem;
+        }
+        .deal .cell-stage {
+          grid-row: 2;
+          grid-column: 1;
+        }
+        .deal .owner {
+          grid-row: 2;
+          grid-column: 2;
+        }
+        .th .col-stage,
+        .th .col-owner {
+          display: none;
+        }
+        .th {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+      }
+
+      /* The panel is the agent's layer, in this page's own light theme: the site sets Ashiato's panel tokens.
+         Wide: a side panel in its own column that the person collapses sideways to a slim tab. Narrow: the
+         bottom dock, folded by the element's own button. The site chooses where it goes. */
+      .ashiato-demo {
+        --ashi-panel-surface: #ffffff;
+        --ashi-panel-text: #17181c;
+        --ashi-panel-muted: #5f636c;
+        --ashi-panel-border: #e7e7ea;
+        --ashi-panel-agent-wash: #fdf0f5;
+        --ashi-panel-flag-wash: #ebf6f7;
+        --ashi-trail-ink: #858b97;
+        --ashi-flag-ink: #0e7783;
+        --ashi-gate-ink: #8a5300;
+        --ashi-focus: #17181c;
+        position: fixed;
+        inset-block-end: 1.5rem;
+        inset-inline-start: 1rem;
+        z-index: 1000;
+        inline-size: min(26rem, calc(100vw - 2rem));
+        border-radius: var(--radius);
+        box-shadow: 0 8px 28px rgba(20, 20, 30, 0.14);
+      }
+      .ashiato-demo[hidden] {
+        display: none;
+      }
+      .ashiato-demo:has(ashi-review[folded]) {
+        inline-size: max-content;
+      }
+      .dock-toggle {
+        display: none;
+      }
+      @media (min-width: 1100px) {
+        .app {
+          grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+        }
+        .ashiato-demo {
+          position: sticky;
+          inset: 0 auto auto;
+          z-index: auto;
+          align-self: start;
+          display: flex;
+          flex-direction: column;
+          inline-size: 22rem;
+          block-size: calc(100vh - 58px);
+          border-radius: 0;
+          box-shadow: none;
+          background: var(--card);
+          border-inline-start: 1px solid var(--line);
+        }
+        .ashiato-demo[hidden] {
+          display: none;
+        }
+        .ashiato-demo:has(ashi-review[folded]) {
+          inline-size: 22rem;
+        }
+        .dock-toggle {
+          display: flex;
+          flex: none;
+          align-items: center;
+          gap: 0.5rem;
+          min-block-size: 40px;
+          padding: 0 0.9rem;
+          border: 0;
+          border-block-end: 1px solid var(--line);
+          background: var(--card);
+          font-weight: 600;
+          cursor: pointer;
+          text-align: start;
+        }
+        .dock-toggle:hover {
+          background: var(--hover);
+        }
+        .dock-toggle:focus-visible {
+          outline: 2px solid var(--ink);
+          outline-offset: -2px;
+        }
+        .dock-toggle .chev {
+          margin-inline-start: auto;
+          inline-size: 16px;
+          block-size: 16px;
+          transition: transform 0.2s;
+        }
+        .dock-count {
+          min-inline-size: 20px;
+          padding: 0 6px;
+          border-radius: 10px;
+          background: #e8578c;
+          color: #fff;
+          font-size: 11.5px;
+          font-weight: 650;
+          text-align: center;
+        }
+        .ashiato-demo ashi-review {
+          flex: 1;
+          min-block-size: 0;
+          display: block;
+          overflow: hidden;
+        }
+        .ashiato-demo ashi-review::part(panel) {
+          border-radius: 0;
+          border-inline: 0;
+          border-block-end: 0;
+          max-block-size: calc(100vh - 58px - 40px);
+          block-size: 100%;
+        }
+        /* Collapsed sideways: a slim tab with the count, and the table takes the width back. */
+        .ashiato-demo[data-collapsed] {
+          inline-size: 3rem;
+        }
+        .ashiato-demo[data-collapsed] ashi-review {
+          display: none;
+        }
+        .ashiato-demo[data-collapsed] .dock-toggle {
+          flex-direction: column;
+          justify-content: flex-start;
+          padding: 0.75rem 0;
+          inline-size: 100%;
+          min-block-size: 0;
+          border-block-end: 0;
+          writing-mode: vertical-rl;
+          gap: 0.6rem;
+        }
+        .ashiato-demo[data-collapsed] .dock-toggle .chev {
+          margin: 0;
+          transform: rotate(180deg);
+        }
+        .ashiato-demo[data-collapsed] .dock-count {
+          writing-mode: horizontal-tb;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .ashiato-demo {
+          transition: inline-size 0.2s ease;
+        }
+      }
+      @media (max-width: 1099px) {
+        .ashiato-demo ashi-review:not([folded])::part(panel) {
+          max-block-size: 55vh;
+        }
+        .ashiato-demo:has(ashi-review:not([folded])) {
+          inset-inline: 0;
+          inset-block-end: 0;
+          inline-size: auto;
+          border-radius: 0;
+        }
+      }
+      @media (max-width: 749px) {
+        .demo-bar {
+          padding: 0.5rem 16px;
+          gap: 0.25rem 0.75rem;
+        }
+        .demo-bar p {
+          font-size: 12px;
+        }
+        .demo-bar .controls {
+          gap: 0 0.6rem;
+        }
+        .demo-bar button {
+          padding-inline: 12px;
+        }
+        .demo-bar fieldset {
+          gap: 0.5rem;
+        }
+        .demo-bar .long {
+          display: none;
+        }
+        .agent {
+          margin: 0.75rem 16px 0.75rem;
+        }
+        .agent-where,
+        .calls {
+          display: none;
+        }
+        .agent-body {
+          max-block-size: 14rem;
+        }
+        .turn {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+        .agent-note {
+          display: none;
+        }
+        .agent-foot {
+          justify-content: flex-end;
+        }
+        .app {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .rail {
+          flex-direction: row;
+          justify-content: flex-start;
+          padding: 0.4rem 0.75rem;
+          border-inline-end: 0;
+          border-block-end: 1px solid var(--line);
+        }
+        .logo-mark {
+          margin: 0 0.5rem 0 0;
+        }
+        .rail button {
+          inline-size: auto;
+          grid-auto-flow: column;
+          gap: 0.4rem;
+          padding: 0.4rem 0.7rem;
+          min-block-size: 44px;
+          font-size: 12px;
+        }
+        .topbar {
+          padding-inline: 1rem;
+        }
+        .search {
+          inline-size: 8rem;
+          block-size: 44px;
+        }
+        .search input {
+          font-size: 16px;
+        }
+        .search kbd {
+          display: none;
+        }
+        main {
+          padding: 1rem;
+        }
+        .contacts {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-bar">
+      <p><strong>Ashiato demo.</strong> Everything runs in your browser.</p>
+      <div class="controls">
+        <button id="reset" type="button">Reset</button>
+        <fieldset>
+          <legend>Ashiato</legend>
+          <label
+            ><input type="radio" name="mode" value="with" id="mode-with" checked /><span
+              >With<span class="long"> Ashiato</span></span
+            ></label
+          >
+          <label
+            ><input type="radio" name="mode" value="without" id="mode-without" /><span
+              >Without<span class="long"> Ashiato</span></span
+            ></label
+          >
+        </fieldset>
+      </div>
+    </div>
+
+    <section class="agent" aria-labelledby="agent-h">
+      <header class="agent-title">
+        <span class="agent-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h2 id="agent-h">Your assistant</h2>
+        <span class="agent-where">A separate app. It acts on this site through the tools the site offers.</span>
+      </header>
+      <div class="agent-body" id="agent-body" tabindex="0" role="region" aria-label="Assistant transcript">
+        <p class="turn you">
+          <span class="who">You</span>
+          <span>Tidy my pipeline before Monday's review and follow up with anyone who went quiet.</span>
+        </p>
+        <details class="calls" id="calls" hidden>
+          <summary id="calls-sum">Tool calls</summary>
+          <ol class="steps" id="steps" aria-label="Tool calls"></ol>
+        </details>
+        <p class="turn bot">
+          <span class="who">Assistant</span><span id="asst-msg">Press Run the agent and I'll get started.</span>
+        </p>
+      </div>
+      <footer class="agent-foot">
+        <span class="agent-note">A scripted assistant: no model is behind it.</span>
+        <button class="primary" id="run" type="button">Run the agent</button>
+      </footer>
+    </section>
+
+    <div class="app">
+      <nav class="rail" aria-label="Sections">
+        <span class="logo-mark" aria-hidden="true"
+          ><svg
+            viewBox="0 0 20 20"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 4.5c2.5-1 4.5-.8 6 .6 1.5-1.4 3.5-1.6 6-.6v10c-2.500-1-4.500-.8-6 .6-1.500-1.400-3.500-1.600-6-.6z"
+            />
+            <path d="M10 5.100v10" /></svg
+        ></span>
+        <button type="button" id="nav-deals" aria-current="page">
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="4" height="12" rx="1.2" />
+            <rect x="8.5" y="4" width="4" height="8" rx="1.2" />
+            <rect x="14" y="4" width="3" height="5" rx="1.2" /></svg
+          ><span>Deals</span>
+        </button>
+        <button type="button" id="nav-contacts">
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="7" r="3" />
+            <path d="M4 16c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" /></svg
+          ><span>Contacts</span>
+        </button>
+      </nav>
+
+      <div class="content">
+        <header class="topbar">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <span>Storybook CRM</span><span aria-hidden="true">/</span><span id="crumb" aria-current="page">Deals</span>
+          </nav>
+          <label class="search"
+            ><svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="9" r="5" />
+              <path d="m13 13 4 4" /></svg
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search deals and contacts"
+              aria-label="Search deals and contacts"
+            /><kbd>⌘K</kbd></label
+          >
+        </header>
+
+        <main>
+          <p id="gate" tabindex="-1" hidden>
+            One follow-up email is waiting for you. A real CRM sends you to its own confirm step to send it. This demo
+            has none.
+          </p>
+          <p id="plain-note" hidden></p>
+
+          <section id="view-deals" aria-labelledby="deals-h">
+            <div class="head-row">
+              <h1 id="deals-h">Deals</h1>
+              <p class="sub" id="deal-count"></p>
+            </div>
+            <div class="card table" style="margin-block-start: 0.75rem">
+              <div class="th" id="deal-head">
+                <span>Deal</span><span>Stage</span><span class="num">Amount</span><span class="col-owner">Owner</span
+                ><span class="col-badge"></span>
+              </div>
+              <ul class="rows" id="deal-list" aria-label="Deals"></ul>
+            </div>
+          </section>
+
+          <section id="view-contacts" aria-labelledby="contacts-h" hidden>
+            <div class="head-row">
+              <h1 id="contacts-h">Contacts</h1>
+              <p class="sub" id="contact-count"></p>
+            </div>
+            <div class="contacts" style="margin-block-start: 0.75rem">
+              <div class="card table">
+                <ul class="rows" id="contact-list" aria-label="Contacts"></ul>
+              </div>
+              <div class="card detail" id="detail"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <aside class="ashiato-demo" id="dock" aria-label="Your assistant's changes" hidden>
+        <button class="dock-toggle" id="dock-toggle" type="button" aria-expanded="true" aria-controls="review">
+          <span>Assistant changes</span><span class="dock-count" id="dock-count"></span>
+          <svg
+            class="chev"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m8 5 5 5-5 5" />
+          </svg>
+        </button>
+        <ashi-review id="review" collapsible folded></ashi-review>
+      </aside>
+    </div>
+
+    <ashi-announcer></ashi-announcer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

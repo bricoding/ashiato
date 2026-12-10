@@ -1,0 +1,3 @@
+# Whole-repo formatting with pnpm format:fix (no behaviour change).
+# Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+9da17125ac5c3ae0ea386b6f2132580c39a0adbc

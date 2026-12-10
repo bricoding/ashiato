@@ -1,0 +1,164 @@
+{
+  "$description": "Northwind Grocer brand (grocery example), light. Example data, not part of the contract.",
+  "ashi": {
+    "agent-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4196, 0.2471, 0.8314],
+        "hex": "#6b3fd4"
+      }
+    },
+    "agent-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.949, 0.9333, 0.9843],
+        "hex": "#f2eefb"
+      }
+    },
+    "flag-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.6039, 0.2902, 0],
+        "hex": "#9a4a00"
+      }
+    },
+    "flag-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9843, 0.9255, 0.8588],
+        "hex": "#fbecdb"
+      }
+    },
+    "gate-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.6392, 0.098, 0.1059],
+        "hex": "#a3191b"
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "hex": "#ffffff"
+      }
+    },
+    "text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0863, 0.1059, 0.149],
+        "hex": "#161b26"
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.3529, 0.3843, 0.4549],
+        "hex": "#5a6274"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.851, 0.8667, 0.898],
+        "hex": "#d9dde5"
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Georgia", "Times New Roman", "serif"]
+    },
+    "font-mono": {
+      "$type": "fontFamily",
+      "$value": ["IBM Plex Mono", "ui-monospace", "SF Mono", "Menlo", "monospace"]
+    },
+    "panel-surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 1.0, 1.0],
+        "hex": "#ffffff"
+      }
+    },
+    "panel-text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0863, 0.1059, 0.149],
+        "hex": "#161b26"
+      }
+    },
+    "panel-muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.3529, 0.3843, 0.4549],
+        "hex": "#5a6274"
+      }
+    },
+    "panel-border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.851, 0.8667, 0.898],
+        "hex": "#d9dde5"
+      }
+    },
+    "panel-agent-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.949, 0.9333, 0.9843],
+        "hex": "#f2eefb"
+      }
+    },
+    "panel-flag-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9843, 0.9255, 0.8588],
+        "hex": "#fbecdb"
+      }
+    },
+    "trail-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4627, 0.4627, 0.4627],
+        "hex": "#767676"
+      }
+    },
+    "on-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 1.0, 1.0],
+        "hex": "#ffffff"
+      }
+    },
+    "focus": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0863, 0.1059, 0.149],
+        "hex": "#161b26"
+      }
+    }
+  }
+}

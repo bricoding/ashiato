@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fake MCP Apps host</title>
+    <style>
+      body {
+        font-family: system-ui;
+        margin: 1rem;
+      }
+      iframe {
+        width: 100%;
+        height: 640px;
+        border: 1px solid #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Fake MCP Apps host</h1>
+    <p>
+      A chat client stand-in for tests: it renders the server's ui:// panel in a sandboxed frame and speaks the MCP Apps
+      protocol through the ext-apps SDK's AppBridge.
+    </p>
+    <div id="frames"></div>
+    <p id="host-status"></p>
+    <section id="chat" aria-label="Chat"></section>
+    <label>Message <input id="host-input" /></label>
+    <script type="module" src="./host.ts"></script>
+  </body>
+</html>

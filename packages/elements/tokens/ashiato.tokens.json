@@ -1,0 +1,185 @@
+{
+  "$description": "Ashiato theming contract: the --ashi-* tokens and their defaults. Components fall back to these values.",
+  "ashi": {
+    "agent-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9098, 0.3412, 0.549],
+        "hex": "#e8578c"
+      },
+      "$description": "Changed by an agent: stripe, round step, mark tag. Rosy neon pink."
+    },
+    "agent-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9922, 0.9333, 0.9529],
+        "hex": "#fdeef3"
+      },
+      "$description": "Changed by an agent: background wash behind the change."
+    },
+    "flag-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1098, 0.6039, 0.6588],
+        "hex": "#1c9aa8"
+      },
+      "$description": "Needs a look (an agent judgment call): double stripe, diamond, pinned card edge. Shop-sign teal."
+    },
+    "flag-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9176, 0.9686, 0.9725],
+        "hex": "#eaf7f8"
+      },
+      "$description": "Needs a look (an agent judgment call): background wash."
+    },
+    "gate-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9608, 0.6549, 0.2588],
+        "hex": "#f5a742"
+      },
+      "$description": "Irreversible: held as pending until the person confirms. Sodium-lamp amber, for the panels only: on a white page it is 2.0:1."
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "hex": "#ffffff"
+      },
+      "$description": "Neutral: the page ground Ashiato assumes. Only ashi-mark reads it; the panels read the panel- tokens."
+    },
+    "text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0824, 0.0706, 0.1176],
+        "hex": "#15121e"
+      },
+      "$description": "Neutral: text on the page (ashi-mark)."
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.3529, 0.3294, 0.4392],
+        "hex": "#5a5470"
+      },
+      "$description": "Neutral: secondary text on the page and the kept tag."
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.902, 0.8902, 0.9333],
+        "hex": "#e6e3ee"
+      },
+      "$description": "Neutral: page dividers. Decorative."
+    },
+    "panel-surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0824, 0.0706, 0.1176],
+        "hex": "#15121e"
+      },
+      "$description": "Ground of ashi-review, ashi-confirm and ashi-presence: night sky. Dark on every store."
+    },
+    "panel-text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.949, 0.9412, 0.9255],
+        "hex": "#f2f0ec"
+      },
+      "$description": "Text on the panels."
+    },
+    "panel-muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.651, 0.6235, 0.7216],
+        "hex": "#a69fb8"
+      },
+      "$description": "Secondary text, button outlines and the undone ring on the panels."
+    },
+    "panel-border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1725, 0.149, 0.251],
+        "hex": "#2c2640"
+      },
+      "$description": "Panel dividers. Decorative."
+    },
+    "panel-agent-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1647, 0.0863, 0.149],
+        "hex": "#2a1626"
+      },
+      "$description": "Pink haze behind a changed step in the panel."
+    },
+    "panel-flag-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0471, 0.1255, 0.1451],
+        "hex": "#0c2025"
+      },
+      "$description": "Teal haze: the pinned card and the step to check."
+    },
+    "trail-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4157, 0.3882, 0.5176],
+        "hex": "#6a6384"
+      },
+      "$description": "The trail line and lookup dots. Non-text: 3:1 or more against panel-surface."
+    },
+    "on-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0824, 0.0706, 0.1176],
+        "hex": "#15121e"
+      },
+      "$description": "Text on a filled ink: the mark tag."
+    },
+    "focus": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.949, 0.9412, 0.9255],
+        "hex": "#f2f0ec"
+      },
+      "$description": "Focus ring on panel controls, 2px solid with a 2px offset. 16.2:1 on panel-surface. Not agent pink, which means changed."
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Shape: base corner. Every other corner derives from it: panel and bar +4px, tags -2px. State glyphs never use it."
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+      "$description": "Type: text in Ashiato panels and mark badges. A real stack, so a panel never falls back to the browser's default face. A store that wants its own font sets this token."
+    },
+    "font-mono": {
+      "$type": "fontFamily",
+      "$value": ["ui-monospace", "monospace"],
+      "$description": "Type: badges, labels and value diffs."
+    }
+  }
+}
