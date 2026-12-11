@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ashiato grocery example</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/themes.css" />
+    <style>
+      /* Plan: a ledger/audit-room page. Cool slate neutrals, one cobalt "ashiato ink" accent.
+   Layout: live demo first (site viewport | harness viewport), then the architecture as a reference. */
+      :root {
+        --paper: #f5f6f8;
+        --sheet: #ffffff;
+        --ink: #161b26;
+        --muted: #5a6274;
+        --rule: #d9dde5;
+        --accent: #2346c8;
+        --accent-wash: #e9eefc;
+        --code-bg: #eef0f4;
+        --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+        --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --paper: #0f131b;
+          --sheet: #171c26;
+          --ink: #e6e9ef;
+          --muted: #9aa3b5;
+          --rule: #2b3241;
+          --accent: #8aa2ff;
+          --accent-wash: #1d2643;
+          --code-bg: #1d2330;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --paper: #0f131b;
+        --sheet: #171c26;
+        --ink: #e6e9ef;
+        --muted: #9aa3b5;
+        --rule: #2b3241;
+        --accent: #8aa2ff;
+        --accent-wash: #1d2643;
+        --code-bg: #1d2330;
+        color-scheme: dark;
+      }
+
+      /* ---------- Brands ----------
+   The --ashi-* values for .brand-fresh and .brand-northwind come from the compiled DTCG themes in
+   @ashiato/elements (src/themes.css). Only site variables live here; they are not Ashiato tokens. */
+      .brand-fresh {
+        --brand: #1f7a4d;
+        --brand-name: "Fresh Market";
+      }
+      .brand-northwind {
+        --brand: #14325c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .brand-fresh {
+          --brand: #5fcf95;
+        }
+        :root:not([data-theme="light"]) .brand-northwind {
+          --brand: #8fb3e8;
+        }
+      }
+      :root[data-theme="dark"] .brand-fresh {
+        --brand: #5fcf95;
+      }
+      :root[data-theme="dark"] .brand-northwind {
+        --brand: #8fb3e8;
+      }
+
+      /* ---------- Page ---------- */
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.55 var(--font-body);
+      }
+      a {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      header.top {
+        padding: 40px 0 24px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .eyebrow {
+        font: 500 12px/1.2 var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        font-weight: 600;
+        text-wrap: balance;
+        line-height: 1.15;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+        letter-spacing: -0.01em;
+        margin: 8px 0 12px;
+      }
+      h2 {
+        font-size: 28px;
+        margin-bottom: 12px;
+      }
+      h3 {
+        font-size: 19px;
+        margin-bottom: 8px;
+      }
+      .lede {
+        max-width: 68ch;
+        font-size: 18px;
+        color: var(--ink);
+        margin: 0;
+      }
+      .lede + .lede {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      p {
+        max-width: 68ch;
+      }
+      section.block {
+        padding: 40px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      section.block > .wrap > p {
+        color: var(--ink);
+      }
+      code,
+      pre {
+        font-family: var(--font-mono);
+        font-size: 13px;
+      }
+      :not(pre) > code {
+        background: var(--code-bg);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      pre {
+        background: var(--code-bg);
+        padding: 16px;
+        border-radius: 8px;
+        overflow-x: auto;
+        line-height: 1.5;
+        margin: 0;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+      .cols > div > p:first-child {
+        margin-top: 0;
+      }
+
+      /* Demo shell */
+      .demo-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        align-items: center;
+        padding: 20px 0 16px;
+      }
+      .demo-bar fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .demo-bar legend {
+        float: left;
+        margin-right: 8px;
+        font: 500 12px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--sheet);
+      }
+      .seg label {
+        padding: 6px 12px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .seg input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .seg input:checked + span {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .seg label:has(input:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      .btn {
+        font: 500 14px var(--font-body);
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        background: var(--sheet);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      :root[data-theme="dark"] .btn.primary {
+        color: #0f131b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .btn.primary {
+          color: #0f131b;
+        }
+      }
+
+      .demo {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 20px;
+        padding-bottom: 40px;
+      }
+      @media (max-width: 920px) {
+        .demo {
+          grid-template-columns: 1fr;
+        }
+      }
+      .viewport {
+        background: var(--sheet);
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .viewport-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--rule);
+        font: 500 12px var(--font-mono);
+        color: var(--muted);
+        background: var(--code-bg);
+      }
+      .site-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 3px solid var(--brand);
+      }
+      .site-logo {
+        font: 600 20px var(--ashi-font);
+        color: var(--brand);
+      }
+      .site-body {
+        padding: 16px 18px 20px;
+        display: grid;
+        gap: 16px;
+        font-family: var(--ashi-font);
+      }
+      .cart h3 {
+        font-family: var(--ashi-font);
+      }
+      .cart-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .line {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+        padding: 8px 0;
+      }
+      .line-name {
+        font-weight: 500;
+      }
+      .line-meta {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .line-price {
+        font-variant-numeric: tabular-nums;
+        font-family: var(--font-mono);
+        font-size: 14px;
+      }
+      .cart-total {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid var(--rule);
+        padding-top: 10px;
+        font-weight: 600;
+      }
+      .cart-total span:last-child {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .passkey {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .empty {
+        color: var(--muted);
+        font-style: italic;
+      }
+
+      /* ashi-mark and ashi-announcer styles come from @ashiato/elements, in @layer ashiato. */
+
+      /* Harness viewport */
+      .harness-body {
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+        font-size: 15px;
+      }
+      .bubble {
+        padding: 10px 14px;
+        border-radius: 14px;
+        max-width: 92%;
+      }
+      .bubble.user {
+        background: var(--accent-wash);
+        justify-self: end;
+        border-bottom-right-radius: 4px;
+      }
+      .bubble.asst {
+        background: var(--code-bg);
+        border-bottom-left-radius: 4px;
+      }
+      .app-frame {
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .app-frame-label {
+        font: 500 11px var(--font-mono);
+        color: var(--muted);
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--rule);
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .app-frame-body {
+        padding: 10px;
+      }
+
+      .logs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        padding-bottom: 40px;
+      }
+      @media (max-width: 720px) {
+        .logs {
+          grid-template-columns: 1fr;
+        }
+      }
+      .log {
+        background: var(--sheet);
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+      }
+      .log h3 {
+        font-size: 15px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--rule);
+        margin: 0;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .log h3 small {
+        font: 400 12px var(--font-mono);
+        color: var(--muted);
+      }
+      .log ol {
+        list-style: none;
+        margin: 0;
+        padding: 10px 14px;
+        display: grid;
+        gap: 6px;
+        max-height: 260px;
+        overflow: auto;
+        font: 12.5px/1.45 var(--font-mono);
+      }
+      .log li {
+        padding-bottom: 6px;
+        border-bottom: 1px dashed var(--rule);
+        overflow-wrap: anywhere;
+      }
+      .log li:last-child {
+        border-bottom: 0;
+      }
+      .log .call {
+        color: var(--accent);
+      }
+      .log .refused {
+        color: var(--ashi-gate-ink, #b3261e);
+      }
+
+      /* Architecture diagram */
+      .arch {
+        display: grid;
+        grid-template-columns: 1fr auto 1.2fr auto 1fr;
+        gap: 12px;
+        align-items: stretch;
+        margin: 20px 0 8px;
+      }
+      @media (max-width: 860px) {
+        .arch {
+          grid-template-columns: 1fr;
+        }
+        .arch .arrow {
+          transform: rotate(90deg);
+          justify-self: center;
+        }
+      }
+      .arch .col {
+        display: grid;
+        gap: 8px;
+        align-content: start;
+      }
+      .arch .col-title {
+        font: 500 12px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .node {
+        background: var(--sheet);
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+      .node b {
+        display: block;
+        font-weight: 600;
+      }
+      .node span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .node.core {
+        border: 2px solid var(--accent);
+        background: var(--accent-wash);
+      }
+      .arrow {
+        align-self: center;
+        color: var(--muted);
+        font: 20px var(--font-mono);
+      }
+      .verify-band {
+        margin-top: 12px;
+        border: 1px dashed var(--accent);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      th {
+        font: 500 12px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+      td:first-child {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .risks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+      .risk {
+        background: var(--sheet);
+        border: 1px solid var(--rule);
+        border-left: 3px solid var(--accent);
+        border-radius: 0 8px 8px 0;
+        padding: 14px 16px;
+      }
+      .risk p {
+        margin: 6px 0 0;
+        font-size: 15px;
+      }
+      .steps {
+        counter-reset: s;
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+        display: grid;
+        gap: 10px;
+        max-width: 80ch;
+      }
+      .steps li {
+        counter-increment: s;
+        display: grid;
+        grid-template-columns: 32px 1fr;
+        gap: 10px;
+      }
+      .steps li::before {
+        content: counter(s);
+        font: 600 14px var(--font-mono);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+      }
+      footer {
+        padding: 24px 0 48px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <div class="eyebrow">Design pattern library · working prototype</div>
+        <h1>Ashiato</h1>
+        <p class="lede">
+          Agents do the work; every change leaves a footprint. Ashiato is a small set of framework-free web components
+          and one data model for showing what an agent changed, letting people review it in one place, and keeping
+          irreversible actions behind a step only the person can take.
+        </p>
+        <p class="lede">
+          The same components render on the site and inside an agent's chat as an MCP App, themed by the site's tokens.
+          Everything below is live: change the brand, undo a change, try to make the agent place the order.
+        </p>
+      </div>
+    </header>
+
+    <main>
+      <section aria-labelledby="demo-h">
+        <div class="wrap">
+          <h2 id="demo-h" class="sr-only">Live demo</h2>
+          <div class="demo-bar">
+            <fieldset>
+              <legend>Brand</legend>
+              <div class="seg" role="radiogroup">
+                <label
+                  ><input type="radio" name="brand" value="fresh" id="brand-fresh" checked /><span
+                    >Fresh Market</span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="brand" value="northwind" id="brand-northwind" /><span
+                    >Northwind Grocer</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+            <button class="btn primary" id="replay" type="button">Replay agent run</button>
+            <button class="btn" id="reset" type="button">Clear cart</button>
+          </div>
+
+          <div class="demo brand-fresh" id="demo">
+            <!-- Site viewport -->
+            <div class="viewport">
+              <div class="viewport-label">
+                <span>Site viewport</span><span id="site-url">freshmarket.example/cart</span>
+              </div>
+              <div class="site-head">
+                <span class="site-logo" id="site-logo">Fresh Market</span>
+                <ashi-presence scope="your cart"></ashi-presence>
+              </div>
+              <div class="site-body">
+                <ashi-review surface="site" confirm="gate"></ashi-review>
+                <div class="cart">
+                  <h3>Your cart</h3>
+                  <ul class="cart-list" id="cart-list" aria-label="Cart items"></ul>
+                  <div class="cart-total"><span>Total</span><span id="cart-total">$0.00</span></div>
+                </div>
+                <div class="passkey">
+                  <label
+                    >Enrolment code <input id="enrol-code" autocomplete="off" spellcheck="false" size="10"
+                  /></label>
+                  <button class="btn" id="passkey-create" type="button">Create a passkey</button>
+                  <span id="passkey-status"
+                    >Create a passkey to confirm orders. The code is printed in the dev server's terminal.</span
+                  >
+                </div>
+                <ashi-confirm id="gate"></ashi-confirm>
+              </div>
+            </div>
+
+            <!-- Harness viewport -->
+            <div class="viewport">
+              <div class="viewport-label"><span>Agent harness viewport</span><span>simulated chat</span></div>
+              <div class="harness-body">
+                <div class="bubble user">Reorder my usual groceries from Fresh Market.</div>
+                <div class="bubble asst" id="asst-msg">Working on it…</div>
+                <div class="app-frame">
+                  <div class="app-frame-label">
+                    <span id="app-label">Fresh Market · MCP App</span><span>ui://freshmarket/review</span>
+                  </div>
+                  <div class="app-frame-body"><ashi-review surface="harness" confirm-href="#gate"></ashi-review></div>
+                </div>
+                <button class="btn" id="agent-confirm" type="button">Ask the agent to place the order</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="logs">
+            <div class="log">
+              <h3>What the agent sees <small>tool calls → text results</small></h3>
+              <ol id="agent-log" aria-label="Agent tool log"></ol>
+            </div>
+            <div class="log">
+              <h3>What a screen reader hears <small>one live region</small></h3>
+              <ol id="sr-log" aria-label="Screen reader announcements"></ol>
+            </div>
+          </div>
+          <ashi-announcer></ashi-announcer>
+        </div>
+      </section>
+    </main>
+
+    <section class="block" aria-labelledby="arch-h">
+      <div class="wrap">
+        <div class="eyebrow">01 · Architecture</div>
+        <h2 id="arch-h">One ledger, many surfaces</h2>
+        <p>
+          The clean part is that nothing reads the DOM to work out what happened. Every agent action becomes a change
+          record in a ledger before it touches the UI. Components only render ledger state, so the site, the harness and
+          the agent's text reply can't disagree.
+        </p>
+        <div
+          class="arch"
+          role="img"
+          aria-label="Diagram: inputs (WebMCP tools, UI SDK change events, server API) flow into the ledger and risk policy, which feeds outputs (marks, review, gate, presence, announcer, agent text) shown on three surfaces. A verification layer checks the whole path."
+        >
+          <div class="col">
+            <div class="col-title">Inputs</div>
+            <div class="node"><b>WebMCP tools</b><span>wrapped so every execute() writes a record</span></div>
+            <div class="node"><b>UI SDK events</b><span>changes with source "agent"</span></div>
+            <div class="node"><b>Server / MCP</b><span>headless agents acting by API</span></div>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="col">
+            <div class="col-title">Core</div>
+            <div class="node core">
+              <b>Ledger</b><span>change records: who, intent, before, after, risk, status</span>
+            </div>
+            <div class="node core">
+              <b>Risk policy</b><span>read → log · reversible → apply + mark · irreversible → hold for the person</span>
+            </div>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="col">
+            <div class="col-title">Outputs</div>
+            <div class="node"><b>&lt;ashi-mark&gt;</b><span>in place, light DOM</span></div>
+            <div class="node">
+              <b>&lt;ashi-review&gt; · &lt;ashi-confirm&gt;</b><span>batch diff · irreversible gate</span>
+            </div>
+            <div class="node">
+              <b>&lt;ashi-presence&gt; · &lt;ashi-announcer&gt;</b><span>who's here · one calm voice</span>
+            </div>
+            <div class="node"><b>Agent text</b><span>tool result the model reads</span></div>
+          </div>
+        </div>
+        <div class="verify-band">
+          <b>Verification wraps all of it:</b> a scripted agent run in CI, then an accessibility snapshot diff checks
+          that every record is visible, announced and reachable.
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="rec-h">
+      <div class="wrap">
+        <div class="eyebrow">02 · The change record</div>
+        <h2 id="rec-h">The one thing everything agrees on</h2>
+        <div class="cols">
+          <div>
+            <p>
+              A record is small, serializable and framework-free, so it can cross a <code>postMessage</code> into an MCP
+              App iframe, go back to the agent as text, and be stored for the "coming back later" history.
+            </p>
+            <p>
+              <code>before</code> is required for anything reversible. If you can't capture it, the action isn't
+              reversible and the policy treats it as irreversible.
+            </p>
+            <p>
+              <code>flag</code> is where the agent admits a judgment call. Review sorts flagged records first; that's
+              how the oat-milk swap gets caught.
+            </p>
+          </div>
+          <pre><code>{
+  id: "c7",
+  batch: "b-2026-11-19-1402",
+  actor: { kind: "agent", name: "Shopping agent",
+           via: "webmcp" },            // or "ui-sdk", "api"
+  intent: "Reorder my usual groceries",
+  action: "cart.substitute",
+  target: { id: "line-almond-milk",
+            label: "Almond milk" },
+  before: { sku: "oat-milk", qty: 2,
+            note: "out of stock" },
+  after:  { sku: "almond-milk", qty: 2 },
+  risk: "reversible",   // read | reversible | irreversible
+  flag: { reason: "Oat milk was out of stock" },
+  status: "applied",    // pending | applied | reverted
+                        // | confirmed | declined
+  reviewed: false,
+  at: 1763560920000
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="pol-h">
+      <div class="wrap">
+        <div class="eyebrow">03 · Risk policy</div>
+        <h2 id="pol-h">Friction in proportion to consequence</h2>
+        <p>
+          Approval fatigue is the main failure mode. If every action asks, people stop reading. So most actions don't
+          ask: they apply, get marked and stay undoable. Only the irreversible ones stop.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Risk</th>
+                <th>Policy</th>
+                <th>Visible as</th>
+                <th>Agent is told</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>read</td>
+                <td>Log only</td>
+                <td>"Also: 1 lookup" line in review</td>
+                <td>The data</td>
+              </tr>
+              <tr>
+                <td>reversible</td>
+                <td>Apply now, mark, keep <code>before</code></td>
+                <td>Ink stripe + badge in place; listed in review with Undo</td>
+                <td>"Applied. The person can undo it."</td>
+              </tr>
+              <tr>
+                <td>reversible + flag</td>
+                <td>Apply, sort to the top</td>
+                <td>Double stripe + diamond badge; "Needs a look" group</td>
+                <td>"Applied and flagged for review."</td>
+              </tr>
+              <tr>
+                <td>irreversible</td>
+                <td>Hold as pending. Only a person can confirm, with user verification</td>
+                <td><code>&lt;ashi-confirm&gt;</code> gate on the site</td>
+                <td>"Waiting for the person to confirm on the site." Never "done."</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Provenance is shown by <em>form</em> (stripe, badge shape, label text), not only color. Brands tune the ink,
+          but the shapes are fixed, so the signal survives color blindness and a brand change.
+        </p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="theme-h">
+      <div class="wrap">
+        <div class="eyebrow">04 · Theming contract</div>
+        <h2 id="theme-h">Tokens in, states out</h2>
+        <div class="cols">
+          <div>
+            <p>
+              <b>Tokens</b> are custom properties, which inherit through shadow roots. Components read only
+              <code>--ashi-*</code>, always with fallbacks. Switching the brand above changes nothing but these values.
+            </p>
+            <p>
+              <b>States</b> are exposed with <code>ElementInternals.states</code>, so any page can style
+              <code>:state(agent-flagged)</code> without knowing the component's insides. <code>:state()</code> has been
+              Baseline since 2024.
+            </p>
+            <p><b>Parts</b> are public API, versioned like props. Renaming a part is a breaking change.</p>
+            <p>
+              <b>Light DOM where semantics live.</b> <code>&lt;ashi-mark&gt;</code> wraps your existing markup without a
+              shadow root, so it never breaks a label-to-input relationship. Shadow DOM is only used for Ashiato's own
+              panels. Cross-root ARIA references are getting a fix (Chromium filed its intent to ship Reference Target
+              in June 2026), but the design shouldn't depend on it yet.
+            </p>
+          </div>
+          <pre><code>/* tokens (DTCG source → CSS) */
+--ashi-agent-ink      provenance accent
+--ashi-agent-wash     tint behind changed items
+--ashi-flag-ink       "needs a look"
+--ashi-flag-wash
+--ashi-gate-ink       irreversible
+--ashi-surface  --ashi-text  --ashi-muted
+--ashi-border   --ashi-radius
+--ashi-font     --ashi-font-mono
+
+/* states, on every component */
+ashi-mark:state(agent-applied)
+ashi-mark:state(agent-flagged)
+ashi-mark:state(agent-active)
+ashi-mark:state(reviewed)
+ashi-review:state(has-flagged)
+ashi-confirm:state(pending)
+
+/* parts */
+ashi-review::part(header | group | item
+               | item-flagged | before
+               | after | action)
+ashi-confirm::part(panel | summary
+                | verify | action)</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="surf-h">
+      <div class="wrap">
+        <div class="eyebrow">05 · Surfaces</div>
+        <h2 id="surf-h">Site, harness, and the agent's own context</h2>
+        <div class="cols">
+          <div>
+            <p>
+              <b>Site.</b> Components read the in-page ledger directly. This is where the irreversible gate lives,
+              because the business needs proof that the <em>person</em> consented.
+            </p>
+            <p>
+              <b>Harness.</b> The site's MCP server links its tools to a <code>ui://</code> resource. MCP Apps has been
+              the first official MCP extension since January 2026. The resource is the same component bundle with the
+              site's tokens, hydrated from the tool result. Undo works in the harness. Confirm deep-links back to the
+              site.
+            </p>
+            <p>
+              <b>Agent.</b> Every tool returns meaningful text as well, as the MCP Apps spec requires, so a host with no
+              UI still knows what's pending. The agent can't say "order placed" when the ledger says pending.
+            </p>
+          </div>
+          <pre><code>// site's MCP server (sketch)
+apps.tool("review_cart_changes", {
+  _meta: { ui: {
+    resourceUri: "ui://freshmarket/review" } },
+  handler: ({ batch }) => ({
+    content: [{ type: "text",
+      text: ledger.toAgentText(batch) }],
+    structuredContent: ledger.export(batch)
+  })
+});
+
+// ui://freshmarket/review → text/html;profile=mcp-app
+&lt;link rel="stylesheet" href="brand-tokens.css"&gt;
+&lt;script type="module" src="ashiato.js"&gt;&lt;/script&gt;
+&lt;ashi-review surface="harness"&gt;&lt;/ashi-review&gt;
+// hydrate from structuredContent; Undo → tools/call
+// Confirm → link to site, never a tool</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="ver-h">
+      <div class="wrap">
+        <div class="eyebrow">06 · Verification</div>
+        <h2 id="ver-h">Prove the agent view and the human view match</h2>
+        <div class="cols">
+          <div>
+            <p>
+              JavaScript can't read the computed accessibility tree, so components can only report what they
+              <em>declared</em>. The check has to come from outside the page. This is where your screen-reader
+              transcript diff fits.
+            </p>
+            <p>
+              Script a run, the way <code>@shadcn/helpers</code> scripts a chat, then assert three things for every
+              record: it's in the ledger, it shows up in the accessibility snapshot, and it was announced exactly once
+              in the batch summary.
+            </p>
+          </div>
+          <pre><code>test("agent run is visible to everyone", async ({ page }) => {
+  await page.goto("/cart");
+  const before = await page.locator("main").ariaSnapshot();
+  await runScriptedAgent(page, groceryRun);   // fake WebMCP calls
+  const records = await page.evaluate(   // a test hook,
+    () => groceryExample.records());     // not a global API
+  const after = await page.locator("main").ariaSnapshot();
+
+  for (const r of records.filter(r => r.risk !== "read"))
+    expect(diff(before, after)).toMention(r.target.label);
+
+  expect(await announcements(page)).toHaveLength(1); // ashi-announce events
+  expect(records.find(r => r.risk === "irreversible").status)
+    .toBe("pending");                          // agent can't finish it
+});</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="hard-h">
+      <div class="wrap">
+        <div class="eyebrow">07 · Hard problems</div>
+        <h2 id="hard-h">Where this breaks, and the answer</h2>
+        <div class="risks">
+          <div class="risk">
+            <h3>An agent can click "Confirm"</h3>
+            <p>
+              An agent using the screen generates real clicks, so a button alone isn't consent. Gate irreversible
+              actions with user verification (a passkey or WebAuthn with user verification): a step only the person can
+              complete.
+            </p>
+          </div>
+          <div class="risk">
+            <h3>Provenance only exists on the tool path</h3>
+            <p>
+              A DOM-clicking agent looks exactly like a human to the site. Only actions that come through tools or UI
+              SDK can be attributed. That's the business case for exposing tools: they're what makes review possible.
+            </p>
+          </div>
+          <div class="risk">
+            <h3>Approval fatigue</h3>
+            <p>
+              Capped by policy: reversible actions never prompt. If the gate shows up more than once per task, the
+              policy is wrong, not the person.
+            </p>
+          </div>
+          <div class="risk">
+            <h3>Specs are moving</h3>
+            <p>
+              WebMCP moved from <code>navigator</code> to <code>document</code> in 2026, and UI SDK is 0.1 beta. Keep
+              adapters as thin input bridges. The ledger and components shouldn't depend on any of them.
+            </p>
+          </div>
+          <div class="risk">
+            <h3>Announcement floods</h3>
+            <p>
+              One live region for the whole page. Silent during a run, one summary at the end, then one line per human
+              action.
+            </p>
+          </div>
+          <div class="risk">
+            <h3>Cross-site tasks</h3>
+            <p>
+              A trip booked across three sites can only be summarized by the harness. Ashiato stays site-owned on
+              purpose and exports records the harness can collect.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="next-h">
+      <div class="wrap">
+        <div class="eyebrow">08 · Build order</div>
+        <h2 id="next-h">What to build first</h2>
+        <ol class="steps">
+          <li>
+            <span
+              ><b>Ledger + record schema.</b> Pure TS, no DOM, about 200 lines. Everything else depends on it, and it's
+              the most reusable part.</span
+            >
+          </li>
+          <li>
+            <span
+              ><b>&lt;ashi-mark&gt; and &lt;ashi-review&gt;.</b> The two components that make the oat-milk story work.
+              Ship the token and state contract with them.</span
+            >
+          </li>
+          <li>
+            <span
+              ><b>The verification test.</b> Wire your transcript-diff tool to a scripted run before adding more
+              components. It's the part nobody else has.</span
+            >
+          </li>
+          <li>
+            <span
+              ><b>WebMCP bridge.</b> <code>wrapTool(def, { risk, describe })</code> around <code>registerTool</code>,
+              detecting <code>document.modelContext</code> with a fallback to <code>navigator</code>.</span
+            >
+          </li>
+          <li>
+            <span
+              ><b>&lt;ashi-confirm&gt; with passkey step-up</b>, then the MCP App bundle. Only after the on-site flow
+              holds up.</span
+            >
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        Example: the harness and MCP App frame are simulated in-page. The ledger (<code>@ashiato/core</code>) and all
+        five elements (<code>@ashiato/elements</code>) are the real packages. The passkey is real WebAuthn, checked by
+        the example's dev server (<code>server/webauthn.ts</code>), which also places exactly the order you verified.
+        Creating a passkey needs the one-time code the dev server prints in its terminal, which page script can't read;
+        a real site would put that step behind its own sign-in instead.
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+    <!-- Demo aid only, not part of Ashiato: the "Show pieces" toggle. Delete these two lines to remove it. -->
+    <link rel="stylesheet" href="/src/annotate.css" />
+    <script type="module" src="/src/annotate.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ashiato verify fixture: a page with no run</title>
+    <!--
+  A history page (D49, D54): a stored run opened again in a fresh Ledger, no agent running. With no
+  query string it follows every rule. Each query string breaks exactly one (see history.ts):
+  ?no-focus ?no-state ?read-only ?announces ?two-regions ?throws
+-->
+  </head>
+  <body>
+    <main>
+      <h1 id="title" tabindex="-1">What your agent did</h1>
+      <ashi-review surface="site" heading-level="2"></ashi-review>
+    </main>
+    <ashi-announcer></ashi-announcer>
+    <script type="module" src="./history.ts"></script>
+  </body>
+</html>

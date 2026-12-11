@@ -1,0 +1,70 @@
+{
+  "$description": "Hand-written source for the states, parts and attributes in ashiato.manifest.json. Tokens come from tokens/ashiato.tokens.json. Status \"available\" means the element ships in this package; \"on-hold\" means it ships only from the on-hold entry and gets fixes only; \"planned\" means it is in the contract but not here yet. Attributes are each element's observed attributes; adding one is additive, renaming or removing one is breaking.",
+  "elements": [
+    {
+      "tag": "ashi-mark",
+      "status": "available",
+      "dom": "light",
+      "attributes": ["target", "ledger", "badge"],
+      "states": ["agent-applied", "agent-flagged", "agent-active", "reviewed"],
+      "parts": []
+    },
+    {
+      "tag": "ashi-announcer",
+      "status": "available",
+      "dom": "light",
+      "attributes": ["politeness", "ledger"],
+      "states": [],
+      "parts": []
+    },
+    {
+      "tag": "ashi-review",
+      "status": "available",
+      "dom": "shadow",
+      "attributes": [
+        "surface",
+        "confirm",
+        "confirm-href",
+        "heading-level",
+        "ledger",
+        "actions",
+        "review-href",
+        "collapsible",
+        "folded"
+      ],
+      "states": ["has-flagged", "running"],
+      "parts": [
+        "panel",
+        "header",
+        "group",
+        "item",
+        "item-flagged",
+        "item-gate",
+        "change-<action>",
+        "before",
+        "after",
+        "action",
+        "pin",
+        "pin-glyph",
+        "pin-gate",
+        "reads"
+      ]
+    },
+    {
+      "tag": "ashi-confirm",
+      "status": "on-hold",
+      "dom": "shadow",
+      "attributes": ["record", "verify", "ledger"],
+      "states": ["pending", "verifying"],
+      "parts": ["panel", "summary", "items", "verify", "action"]
+    },
+    {
+      "tag": "ashi-presence",
+      "status": "on-hold",
+      "dom": "shadow",
+      "attributes": ["scope", "ledger"],
+      "states": ["active"],
+      "parts": []
+    }
+  ]
+}

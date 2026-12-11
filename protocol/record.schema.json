@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashiato:protocol:0.1:record",
+  "title": "Ashiato change record (protocol 0.1)",
+  "description": "One agent action, as JSON. The root accepts a full record (as the site's own store keeps it) or a redacted one; #/$defs/redacted is the default shape a host gets. Strict on purpose, to test senders: a reader ignores fields it doesn't know. See docs/PROTOCOL.md.",
+  "$ref": "#/$defs/record",
+  "$defs": {
+    "risk": { "enum": ["read", "reversible", "irreversible"] },
+    "status": {
+      "enum": [
+        "done",
+        "applied",
+        "reverting",
+        "reverted",
+        "pending",
+        "confirming",
+        "confirmed",
+        "declined",
+        "failed",
+        "expired"
+      ]
+    },
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "time": { "description": "Milliseconds since the Unix epoch.", "type": "number" },
+    "actor": {
+      "type": "object",
+      "required": ["kind", "name", "via"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["agent", "person"] },
+        "name": { "description": "A label only. Not verified.", "type": "string" },
+        "via": {
+          "description": "How the action arrived: webmcp, ui-sdk, mcp, api, or another adapter's own name.",
+          "type": "string"
+        },
+        "operator": {
+          "description": "A verified operator, set only by an identity adapter. Never in the redacted shape.",
+          "type": "string"
+        }
+      }
+    },
+    "redactedActor": {
+      "$ref": "#/$defs/actor",
+      "not": { "required": ["operator"] }
+    },
+    "target": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "label": { "type": "string" } }
+    },
+    "ref": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "Named by the adapter that set it, for example ap2-mandate. Readers never infer meaning from it.",
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "id": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "id",
+        "batch",
+        "seq",
+        "actor",
+        "intent",
+        "action",
+        "target",
+        "risk",
+        "summary",
+        "status",
+        "reviewed",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Random and stable. The site's handlers use it as the idempotency key.",
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "batch": { "description": "The run this record belongs to.", "$ref": "#/$defs/nonEmpty" },
+        "seq": { "description": "Order within one ledger, from 1.", "type": "integer", "minimum": 1 },
+        "actor": { "$ref": "#/$defs/actor" },
+        "intent": { "description": "The person's words for the run.", "type": "string" },
+        "action": { "description": "The site's registered action name.", "$ref": "#/$defs/nonEmpty" },
+        "target": { "$ref": "#/$defs/target" },
+        "before": {
+          "description": "The value before the change. Missing means not reversible. Never in the redacted shape."
+        },
+        "after": {
+          "description": "The value after the change; for an irreversible record, exactly what the person confirms. Never in the redacted shape."
+        },
+        "risk": { "$ref": "#/$defs/risk" },
+        "summary": {
+          "description": "Site-written text naming the change. Used in accessible names.",
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "beforeText": { "type": "string" },
+        "afterText": { "type": "string" },
+        "flag": {
+          "description": "A judgment call the agent admits to.",
+          "type": "object",
+          "required": ["reason"],
+          "additionalProperties": false,
+          "properties": { "reason": { "type": "string" } }
+        },
+        "status": { "$ref": "#/$defs/status" },
+        "reviewed": { "type": "boolean" },
+        "at": { "$ref": "#/$defs/time" },
+        "expiresAt": { "description": "A pending record can't be confirmed after this time.", "$ref": "#/$defs/time" },
+        "reversibleUntil": {
+          "description": "Added in 0.1 (D48). Optional. After this time the record can no longer be undone; it stays applied and is shown as final.",
+          "$ref": "#/$defs/time"
+        },
+        "revertedBy": { "enum": ["person", "cascade"] },
+        "declinedBy": { "enum": ["person", "cascade"] },
+        "error": { "description": "Why a confirmed action failed.", "type": "string" },
+        "refs": {
+          "description": "This action's ids in other systems. Never in the redacted shape.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "risk": { "const": "read" } } },
+          "then": { "properties": { "status": { "const": "done" } } }
+        },
+        {
+          "if": { "properties": { "risk": { "const": "reversible" } } },
+          "then": { "properties": { "status": { "enum": ["applied", "reverting", "reverted"] } } }
+        },
+        {
+          "if": { "properties": { "risk": { "const": "irreversible" } } },
+          "then": {
+            "properties": {
+              "status": { "enum": ["pending", "confirming", "confirmed", "declined", "failed", "expired"] }
+            }
+          }
+        },
+        { "if": { "required": ["revertedBy"] }, "then": { "properties": { "status": { "const": "reverted" } } } },
+        {
+          "if": { "properties": { "status": { "const": "reverted" } }, "required": ["status"] },
+          "then": { "required": ["revertedBy"] }
+        },
+        { "if": { "required": ["declinedBy"] }, "then": { "properties": { "status": { "const": "declined" } } } },
+        {
+          "if": { "properties": { "status": { "const": "declined" } }, "required": ["status"] },
+          "then": { "required": ["declinedBy"] }
+        }
+      ]
+    },
+    "redacted": {
+      "description": "The default shape a host gets (export() with no options): ids, labels and display text; no before, after, refs or actor.operator.",
+      "$ref": "#/$defs/record",
+      "properties": { "actor": { "$ref": "#/$defs/redactedActor" } },
+      "not": { "anyOf": [{ "required": ["before"] }, { "required": ["after"] }, { "required": ["refs"] }] }
+    },
+    "challenge": {
+      "description": "What the person's verification step checks. Single use. Only the person's own page on the site ever gets one.",
+      "type": "object",
+      "required": ["recordId", "nonce", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "recordId": { "$ref": "#/$defs/nonEmpty" },
+        "nonce": { "description": "Single use, made by the site's server ledger.", "$ref": "#/$defs/nonEmpty" },
+        "content": {
+          "description": "Canonical JSON of { action, target, after }: object keys sorted, undefined members dropped, no whitespace.",
+          "type": "string"
+        },
+        "expiresAt": { "$ref": "#/$defs/time" }
+      }
+    }
+  }
+}

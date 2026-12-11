@@ -1,0 +1,29 @@
+{
+  "name": "@ashiato/remote",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./server": "./src/server.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "test": "vitest run && playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:*",
+    "@ashiato/elements": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "ajv": "^8.20.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

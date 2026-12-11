@@ -1,0 +1,31 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "grocery",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "examples/grocery",
+        "exec",
+        "vite",
+        "--port",
+        "4179",
+        "--strictPort"
+      ],
+      "port": 4179
+    },
+    {
+      "name": "mcp-server",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "ASHIATO_MCP_TOKEN=local-demo-token",
+        "pnpm",
+        "--dir",
+        "examples/mcp-server",
+        "start"
+      ],
+      "port": 4311
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ashiato verify fixture</title>
+    <!--
+  One page, many fixtures. With no query string it follows every rule. Each query string breaks
+  exactly one (see good.ts): ?unannounced ?colour-only ?steal-focus ?no-review ?confirms
+  ?two-regions ?no-label ?throws ?chatty ?flag-unmarked
+-->
+  </head>
+  <body>
+    <main>
+      <h1>Fixture shop</h1>
+      <button id="person" type="button">Where the person is</button>
+      <ashi-review surface="site" confirm="checkout"></ashi-review>
+      <section aria-labelledby="cart-h">
+        <h2 id="cart-h">Cart</h2>
+        <ul id="cart" tabindex="-1" aria-label="Cart items"></ul>
+      </section>
+      <section id="checkout" tabindex="-1" aria-labelledby="checkout-h">
+        <h2 id="checkout-h">Your order</h2>
+        <p id="checkout-status">Nothing to confirm.</p>
+      </section>
+    </main>
+    <ashi-announcer></ashi-announcer>
+    <script type="module" src="./good.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "name": "@ashiato/webmcp",
+  "version": "0.0.0",
+  "description": "A thin WebMCP bridge: every tool call an agent makes writes an Ashiato change record.",
+  "keywords": [
+    "ai-agents",
+    "ledger",
+    "mcp",
+    "undo",
+    "webmcp"
+  ],
+  "homepage": "https://github.com/bricoding/ashiato/tree/main/packages/webmcp#readme",
+  "bugs": {
+    "url": "https://github.com/bricoding/ashiato/issues"
+  },
+  "license": "MIT",
+  "author": "bricoding",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bricoding/ashiato.git",
+    "directory": "packages/webmcp"
+  },
+  "files": [
+    "dist",
+    "src",
+    "skillex/public"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./src/index.ts",
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      }
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "skillex": true
+}

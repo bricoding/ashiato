@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+  - "examples/*"
+  - "site"
+# esbuild (pulled in by Storybook) ships its binary as an optional dependency; its install script is not needed.
+allowBuilds:
+  # Skillex downloads its release binary (checked against SHA-256) in postinstall.
+  "@atheory-ai/skillex": true
+  esbuild: false

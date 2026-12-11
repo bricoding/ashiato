@@ -1,0 +1,3 @@
+/* The two example brands, compiled from DTCG (examples/grocery/tokens) by `pnpm build:tokens`. Each sets only --ashi-* tokens. */
+@import "../tokens/fresh.css";
+@import "../tokens/northwind.css";

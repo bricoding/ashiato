@@ -1,0 +1,142 @@
+/*
+ * "Show pieces": a demo aid for this example only. NOT part of Ashiato.
+ * It outlines and labels each piece of the page by where it comes from:
+ *   solid  = from the packages (@ashiato/core, @ashiato/elements)
+ *   dotted = simulated (a scripted agent, no model behind it)
+ * Labels are generated content with empty alt text (content: "…" / ""), so they stay out of
+ * the accessibility tree; test/verify.spec.ts checks that.
+ */
+:root {
+  --anno: #b4237a;
+  --anno-wash: #fbe9f3;
+}
+:root[data-theme="dark"] {
+  --anno: #ff86c8;
+  --anno-wash: #3a1a2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --anno: #ff86c8;
+    --anno-wash: #3a1a2c;
+  }
+}
+.toggle {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  cursor: pointer;
+}
+.toggle input {
+  accent-color: var(--anno);
+  width: 16px;
+  height: 16px;
+}
+.anno-key {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 0 0 14px;
+  font: 12px/1.4 var(--font-mono);
+  color: var(--muted);
+}
+:root[data-annotate] .anno-key {
+  display: flex;
+}
+.anno-key span::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px var(--anno);
+}
+.anno-key .pkg::before {
+  border-top-style: solid;
+}
+.anno-key .sim::before {
+  border-top-style: dotted;
+}
+
+:root[data-annotate] :where(ashi-review, ashi-confirm, ashi-presence, ashi-announcer, .app-frame, .log) {
+  outline: 2px solid var(--anno);
+  outline-offset: 3px;
+}
+:root[data-annotate] :where(.app-frame, .log) {
+  outline-style: dotted;
+}
+/* ashi-mark uses outline for agent-active, so it gets a ring instead. */
+:root[data-annotate] ashi-mark {
+  box-shadow: 0 0 0 2px var(--anno);
+}
+:root[data-annotate] :is(ashi-mark, ashi-review, ashi-confirm, ashi-announcer, .app-frame)::before,
+:root[data-annotate] ashi-presence::after,
+:root[data-annotate] .log::before {
+  display: block;
+  width: fit-content;
+  margin: 0 0 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font: 600 10.5px/1.5 var(--font-mono);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--anno);
+  background: var(--anno-wash);
+  border: 1px solid var(--anno);
+}
+:root[data-annotate] ashi-mark::before {
+  content: "<ashi-mark> · @ashiato/elements · light DOM" / "";
+  margin-top: 4px;
+}
+:root[data-annotate] ashi-review::before {
+  content: "<ashi-review> · @ashiato/elements · shadow DOM" / "";
+}
+:root[data-annotate] ashi-review[surface="harness"]::before {
+  content: '<ashi-review surface="harness"> · @ashiato/elements · no Confirm, links to the site' / "";
+}
+:root[data-annotate] ashi-confirm::before {
+  content: "<ashi-confirm> · @ashiato/elements/on-hold · the only path to confirmed" / "";
+}
+:root[data-annotate] ashi-presence {
+  flex-direction: column;
+  align-items: flex-end;
+  outline-offset: 2px;
+}
+:root[data-annotate] ashi-presence::after {
+  content: "<ashi-presence> · @ashiato/elements/on-hold · visual only, never announced" / "";
+  margin: 4px 0 0;
+}
+:root[data-annotate] .app-frame::before {
+  content: "simulated MCP App (ui:// resource) · same ledger" / "";
+  margin: 6px;
+}
+:root[data-annotate] .log::before {
+  margin: 8px 0 0 10px;
+}
+:root[data-annotate] .log:has(#agent-log)::before {
+  content: "simulated WebMCP tools · each call's status line; the finish tool returns ledger.toAgentText()" / "";
+}
+:root[data-annotate] .log:has(#sr-log)::before {
+  content: "ashi-announce events · what the live region said" / "";
+}
+:root[data-annotate] ashi-announcer {
+  display: block;
+  margin: 0 0 40px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--sheet);
+}
+:root[data-annotate] ashi-announcer::before {
+  content: "<ashi-announcer> · @ashiato/elements · the page's only live region (shown here, normally hidden)" / "";
+}
+:root[data-annotate] ashi-announcer > .ashi-announcer-region {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip-path: none;
+  white-space: normal;
+  font-size: 14px;
+  min-height: 1.4em;
+}

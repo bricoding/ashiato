@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Fresh Market · confirm an order</title>
+    <link rel="stylesheet" href="/page/style.css" />
+  </head>
+  <body>
+    <!-- The standalone confirm page (D50), served at /confirm/<id> for every id alike. Nothing about a
+       record is in this file: the page signs the person in, then reads their own ledger. -->
+    <main>
+      <h1 id="confirm-title" tabindex="-1">Confirm on Fresh Market</h1>
+      <p id="confirm-status" tabindex="-1"></p>
+
+      <section id="signin" aria-labelledby="signin-title" hidden>
+        <h2 id="signin-title">Sign in</h2>
+        <p>Type the sign-in code the server printed in its terminal.</p>
+        <form id="signin-form">
+          <label for="signin-code">Sign-in code</label>
+          <input id="signin-code" autocomplete="one-time-code" aria-describedby="signin-status" required />
+          <button>Sign in</button>
+        </form>
+        <p id="signin-status" tabindex="-1"></p>
+      </section>
+
+      <div id="confirm-view" hidden>
+        <p id="no-passkey" hidden>
+          You don't have a passkey for this shop yet. <a href="/">Create one on the shop page</a>, then open this link
+          again.
+        </p>
+        <ashi-confirm id="gate" verify="passkey"></ashi-confirm>
+        <section id="nothing" aria-labelledby="nothing-title" hidden>
+          <h2 id="nothing-title">Nothing to confirm here</h2>
+          <p>
+            There's nothing waiting for you at this link. It may be decided already, or it may not be yours. Nothing was
+            done.
+          </p>
+        </section>
+        <section id="phone" aria-labelledby="phone-title" hidden>
+          <h2 id="phone-title">On your phone instead</h2>
+          <p>Send this page's link to your phone. You still sign in and use your passkey there.</p>
+          <button id="send" type="button">Send to my phone</button>
+          <p id="send-status" tabindex="-1"></p>
+        </section>
+        <p><a href="/">Back to your cart</a></p>
+      </div>
+    </main>
+    <ashi-announcer></ashi-announcer>
+    <script type="module" src="/page/confirm.ts"></script>
+  </body>
+</html>

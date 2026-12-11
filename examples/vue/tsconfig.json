@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client", "@ashiato/elements/jsx"],
+    "jsx": "preserve",
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "vueCompilerOptions": { "strictTemplates": true },
+  "include": ["src", "test", "playwright.config.ts", "vite.config.ts"]
+}

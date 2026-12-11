@@ -1,0 +1,160 @@
+{
+  "log": {
+    "phrases": [
+      {
+        "at": 1795673184543,
+        "text": "Tidemark screen-reader fixture, document"
+      },
+      {
+        "at": 1795673184546,
+        "text": "main landmark, heading, level 1, Fixture shop"
+      },
+      {
+        "at": 1795673184575,
+        "text": "Connected as controlled computer"
+      },
+      {
+        "at": 1795673185060,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing"
+      },
+      {
+        "at": 1795673185230,
+        "text": "Where the person is, button"
+      },
+      {
+        "at": 1795673186851,
+        "text": "heading, level 1, Fixture shop"
+      },
+      {
+        "at": 1795673189711,
+        "text": "Test agent made 2 changes to your cart. Checkout is waiting for you."
+      },
+      {
+        "at": 1795673193802,
+        "text": "2 changes by Test agent, region, list, with 1 item, Keep: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673194895,
+        "text": "Undo: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673196023,
+        "text": "list, with 1 item, Go to confirm: Place the order, button"
+      },
+      {
+        "at": 1795673197243,
+        "text": "OTHER CHANGES (1), button, collapsed"
+      },
+      {
+        "at": 1795673198366,
+        "text": "expanded"
+      },
+      {
+        "at": 1795673199502,
+        "text": "list, with 1 item, Undo: Added Sourdough loaf, button"
+      },
+      {
+        "at": 1795673200642,
+        "text": "Undo all 2 changes, button"
+      },
+      {
+        "at": 1795673201744,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing, region"
+      },
+      {
+        "at": 1795673201759,
+        "text": "Tab search, button, collapsed"
+      }
+    ],
+    "marks": [
+      {
+        "at": 1795673186859,
+        "kind": "batchstart"
+      },
+      {
+        "at": 1795673189667,
+        "kind": "batchend"
+      },
+      {
+        "at": 1795673193698,
+        "kind": "walk"
+      }
+    ],
+    "announced": [
+      "Test agent made 2 changes to your cart. Checkout is waiting for you."
+    ]
+  },
+  "records": [
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "line-bread",
+        "label": "Sourdough loaf"
+      },
+      "id": "e1c0a484-ea51-4c4b-b220-4ea447f4d22b",
+      "batch": "124b82a6-cb18-4c15-b83c-0bed9ff9a722",
+      "seq": 1,
+      "intent": "Restock the kitchen",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Sourdough loaf",
+      "afterText": "1 loaf",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673187557
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "line-almond",
+        "label": "Almond milk"
+      },
+      "id": "2f274b31-b266-4aab-b0fe-a6dda0f2192f",
+      "batch": "124b82a6-cb18-4c15-b83c-0bed9ff9a722",
+      "seq": 2,
+      "intent": "Restock the kitchen",
+      "action": "cart.substitute",
+      "risk": "reversible",
+      "summary": "Swapped oat milk for almond milk",
+      "beforeText": "2 × oat",
+      "afterText": "2 cartons",
+      "flag": {
+        "reason": "Oat milk was out of stock."
+      },
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673188261
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "order",
+        "label": "Checkout"
+      },
+      "id": "769bc6f9-edbd-4987-a910-c2bb9b3ac94e",
+      "batch": "124b82a6-cb18-4c15-b83c-0bed9ff9a722",
+      "seq": 3,
+      "intent": "Restock the kitchen",
+      "action": "order.place",
+      "risk": "irreversible",
+      "summary": "Place the order",
+      "afterText": "Saturday delivery",
+      "status": "pending",
+      "reviewed": false,
+      "at": 1795673188964
+    }
+  ],
+  "expect": []
+}

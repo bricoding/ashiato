@@ -1,0 +1,46 @@
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+}
+.ashi-preview {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--ashi-surface, #ffffff);
+  color: var(--ashi-text, #111111);
+  font: 15px/1.5 var(--ashi-font, system-ui, sans-serif);
+}
+.ashi-story ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-width: 420px;
+}
+.ashi-story li {
+  padding-block: 4px;
+}
+/* The room between the site's own words and the mark's tag is the site's to give. */
+.ashi-story ashi-mark > span {
+  margin-inline-end: 12px;
+}
+.ashi-story > p > button {
+  font: inherit;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ashi-border, #e2e6e4);
+  border-radius: var(--ashi-radius, 6px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+html[data-reduced-motion] .ashi-preview * {
+  animation: none !important;
+  transition: none !important;
+}

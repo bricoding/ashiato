@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fresh Market · what your agent did</title>
+    <link rel="stylesheet" href="/page/style.css" />
+  </head>
+  <body>
+    <!-- The history page (D49): the receipt's one link lands here, behind the shop's sign-in. -->
+    <main>
+      <h1 id="history-title" tabindex="-1">What your agent did</h1>
+      <p id="history-status"></p>
+      <section id="runs" aria-labelledby="runs-title" hidden>
+        <h2 id="runs-title">Your agent's runs</h2>
+        <ul id="runs-list"></ul>
+      </section>
+      <section id="run" hidden>
+        <ashi-review heading-level="2"></ashi-review>
+        <p><a href="/">Back to your cart</a></p>
+      </section>
+    </main>
+    <ashi-announcer></ashi-announcer>
+    <script type="module" src="/page/history.ts"></script>
+  </body>
+</html>

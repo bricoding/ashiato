@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fresh Market · your cart</title>
+    <link rel="stylesheet" href="/page/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Fresh Market</h1>
+      <p>
+        Your agent shops through this store's MCP server. Everything it changes shows here, and only you can place the
+        order.
+      </p>
+    </header>
+
+    <main>
+      <section id="signin" aria-labelledby="signin-title" hidden>
+        <h2 id="signin-title">Sign in</h2>
+        <p>Type the sign-in code the server printed in its terminal.</p>
+        <form id="signin-form">
+          <label for="signin-code">Sign-in code</label>
+          <input id="signin-code" autocomplete="one-time-code" required />
+          <button>Sign in</button>
+        </form>
+        <p id="signin-status"></p>
+      </section>
+
+      <div id="shop" hidden>
+        <section aria-labelledby="passkey-title">
+          <h2 id="passkey-title">Your passkey</h2>
+          <p id="passkey-have" hidden>You have a passkey for confirming orders.</p>
+          <form id="passkey-form">
+            <p>To confirm orders, create a passkey. Type the enrolment code the server printed in its terminal.</p>
+            <label for="enrol-code">Enrolment code</label>
+            <input id="enrol-code" autocomplete="one-time-code" required />
+            <button>Create a passkey</button>
+          </form>
+          <p id="passkey-status"></p>
+        </section>
+
+        <section aria-labelledby="cart-title">
+          <h2 id="cart-title">Your cart</h2>
+          <ashi-presence scope="your cart"></ashi-presence>
+          <p id="cart-empty">Your cart is empty.</p>
+          <ul id="cart"></ul>
+          <h3>Placed orders</h3>
+          <ul id="placed">
+            <li id="placed-none">None yet.</li>
+          </ul>
+        </section>
+
+        <ashi-review confirm="gate"></ashi-review>
+        <ashi-confirm id="gate" verify="passkey"></ashi-confirm>
+      </div>
+    </main>
+    <ashi-announcer></ashi-announcer>
+    <script type="module" src="/page/main.ts"></script>
+  </body>
+</html>

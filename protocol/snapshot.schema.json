@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashiato:protocol:0.1:snapshot",
+  "title": "Ashiato view of a ledger (protocol 0.1)",
+  "description": "The ledger's view at one point: the run, the records in view and their counts. The root is the snapshot a site's server streams to the person's own page (SSE `state`, GET state); #/$defs/view is what a host gets in an MCP tool result (structuredContent.ashiato). Strict on purpose, to test senders: a reader ignores fields it doesn't know. See docs/PROTOCOL.md.",
+  "$ref": "#/$defs/snapshot",
+  "$defs": {
+    "protocol": { "description": "The protocol version the sender speaks.", "const": "0.1" },
+    "status": {
+      "description": "Added in 0.1 (D52). Optional; the MCP view carries it, the reference remote() snapshot doesn't yet. The status line: site-written, derived from the ledger, never from the model. A host shows it as its own UI under the reply and speaks it once per run.",
+      "type": "string",
+      "minLength": 1
+    },
+    "batch": {
+      "description": "One agent run.",
+      "type": "object",
+      "required": ["id", "intent", "actor", "running"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "intent": { "type": "string" },
+        "actor": { "$ref": "urn:ashiato:protocol:0.1:record#/$defs/redactedActor" },
+        "running": { "type": "boolean" }
+      }
+    },
+    "count": { "type": "integer", "minimum": 0 },
+    "summary": {
+      "description": "Counts over the records in view. pending includes confirming.",
+      "type": "object",
+      "required": [
+        "applied",
+        "reverted",
+        "flagged",
+        "reads",
+        "pending",
+        "confirmed",
+        "declined",
+        "failed",
+        "expired",
+        "total",
+        "final"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "applied": { "$ref": "#/$defs/count" },
+        "reverted": { "$ref": "#/$defs/count" },
+        "flagged": {
+          "description": "Flagged, not yet reviewed, and still applied or pending.",
+          "$ref": "#/$defs/count"
+        },
+        "reads": { "$ref": "#/$defs/count" },
+        "pending": { "$ref": "#/$defs/count" },
+        "confirmed": { "$ref": "#/$defs/count" },
+        "declined": { "$ref": "#/$defs/count" },
+        "failed": { "$ref": "#/$defs/count" },
+        "expired": { "$ref": "#/$defs/count" },
+        "total": { "description": "Reversible records in view.", "$ref": "#/$defs/count" },
+        "final": {
+          "description": "An action in the latest run was confirmed, so its changes can no longer be undone.",
+          "type": "boolean"
+        }
+      }
+    },
+    "snapshot": {
+      "description": "Records go through the site's redaction for this subscriber: the default shape unless the site lets more out to the person's own page.",
+      "type": "object",
+      "required": ["epoch", "seq", "batch", "records", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "status": { "$ref": "#/$defs/status" },
+        "epoch": {
+          "description": "Random per server-side hub. A new epoch restarts seq.",
+          "type": "string",
+          "minLength": 1
+        },
+        "seq": {
+          "description": "Events since the hub first saw this ledger. Orders snapshots and events within one epoch.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "batch": { "oneOf": [{ "$ref": "#/$defs/batch" }, { "type": "null" }] },
+        "records": { "type": "array", "items": { "$ref": "urn:ashiato:protocol:0.1:record#/$defs/record" } },
+        "summary": { "$ref": "#/$defs/summary" }
+      }
+    },
+    "view": {
+      "description": "structuredContent.ashiato of an MCP tool result. Assume the model reads it: default redacted records only, never a capability or a proof.",
+      "type": "object",
+      "required": ["batch", "records", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "status": { "$ref": "#/$defs/status" },
+        "batch": { "oneOf": [{ "$ref": "#/$defs/batch" }, { "type": "null" }] },
+        "records": { "type": "array", "items": { "$ref": "urn:ashiato:protocol:0.1:record#/$defs/redacted" } },
+        "summary": { "$ref": "#/$defs/summary" }
+      }
+    }
+  }
+}

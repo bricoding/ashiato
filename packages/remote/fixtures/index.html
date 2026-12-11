@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ashiato remote fixture</title>
+    <!--
+  A small page whose ledger lives on the server (fixtures/server.ts). All five elements bind to it
+  through remoteLedger("/ashiato"). One reversible change (green tea) and one irreversible order.
+-->
+  </head>
+  <body>
+    <main>
+      <h1>Fixture pantry</h1>
+      <ashi-presence scope="your cart"></ashi-presence>
+      <ashi-review surface="site" confirm="confirm"></ashi-review>
+      <section aria-labelledby="cart-h">
+        <h2 id="cart-h">Cart</h2>
+        <ul>
+          <li>
+            <ashi-mark target="line-tea"><span>Green tea</span></ashi-mark>
+          </li>
+        </ul>
+      </section>
+      <ashi-confirm id="confirm"></ashi-confirm>
+    </main>
+    <ashi-announcer></ashi-announcer>
+    <script type="module" src="./page.ts"></script>
+  </body>
+</html>

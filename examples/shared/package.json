@@ -1,0 +1,26 @@
+{
+  "name": "@ashiato/example-shared",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./site": "./src/site.ts",
+    "./spec": "./test/framework.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:*",
+    "@ashiato/elements": "workspace:*",
+    "@ashiato/example-grocery": "workspace:*",
+    "@ashiato/webmcp": "workspace:*"
+  },
+  "devDependencies": {
+    "@ashiato/verify": "workspace:*",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}

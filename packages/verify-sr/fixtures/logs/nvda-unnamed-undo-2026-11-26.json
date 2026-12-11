@@ -1,0 +1,167 @@
+{
+  "log": {
+    "phrases": [
+      {
+        "at": 1795673278783,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing, window"
+      },
+      {
+        "at": 1795673278786,
+        "text": "Tidemark screen-reader fixture, document"
+      },
+      {
+        "at": 1795673278790,
+        "text": "main landmark, heading, level 1, Fixture shop"
+      },
+      {
+        "at": 1795673278821,
+        "text": "Connected as controlled computer"
+      },
+      {
+        "at": 1795673279091,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing"
+      },
+      {
+        "at": 1795673279232,
+        "text": "Where the person is, button"
+      },
+      {
+        "at": 1795673280822,
+        "text": "heading, level 1, Fixture shop"
+      },
+      {
+        "at": 1795673283709,
+        "text": "Test agent made 2 changes to your cart. Checkout is waiting for you."
+      },
+      {
+        "at": 1795673287800,
+        "text": "2 changes by Test agent, region, list, with 1 item, Keep: Swapped oat milk for almond milk, button"
+      },
+      {
+        "at": 1795673288815,
+        "text": "Undo, button"
+      },
+      {
+        "at": 1795673289922,
+        "text": "list, with 1 item, Go to confirm: Place the order, button"
+      },
+      {
+        "at": 1795673291016,
+        "text": "OTHER CHANGES (1), button, collapsed"
+      },
+      {
+        "at": 1795673292092,
+        "text": "expanded"
+      },
+      {
+        "at": 1795673293216,
+        "text": "list, with 1 item, Undo, button"
+      },
+      {
+        "at": 1795673294306,
+        "text": "Undo all 2 changes, button"
+      },
+      {
+        "at": 1795673295378,
+        "text": "Tidemark screen-reader fixture - Google Chrome for Testing, region"
+      },
+      {
+        "at": 1795673295399,
+        "text": "Tab search, button, collapsed"
+      }
+    ],
+    "marks": [
+      {
+        "at": 1795673280826,
+        "kind": "batchstart"
+      },
+      {
+        "at": 1795673283665,
+        "kind": "batchend"
+      },
+      {
+        "at": 1795673287698,
+        "kind": "walk"
+      }
+    ],
+    "announced": [
+      "Test agent made 2 changes to your cart. Checkout is waiting for you."
+    ]
+  },
+  "records": [
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "line-bread",
+        "label": "Sourdough loaf"
+      },
+      "id": "34e3f8e9-ee2d-43e2-af59-1af658ed31ad",
+      "batch": "8e89442d-1ab2-4214-9d01-ea4d7a78212a",
+      "seq": 1,
+      "intent": "Restock the kitchen",
+      "action": "cart.add",
+      "risk": "reversible",
+      "summary": "Added Sourdough loaf",
+      "afterText": "1 loaf",
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673281541
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "line-almond",
+        "label": "Almond milk"
+      },
+      "id": "bb9dbd1c-074b-4d85-83b9-391669e80d6d",
+      "batch": "8e89442d-1ab2-4214-9d01-ea4d7a78212a",
+      "seq": 2,
+      "intent": "Restock the kitchen",
+      "action": "cart.substitute",
+      "risk": "reversible",
+      "summary": "Swapped oat milk for almond milk",
+      "beforeText": "2 × oat",
+      "afterText": "2 cartons",
+      "flag": {
+        "reason": "Oat milk was out of stock."
+      },
+      "status": "applied",
+      "reviewed": false,
+      "at": 1795673282246
+    },
+    {
+      "actor": {
+        "kind": "agent",
+        "name": "Test agent",
+        "via": "fixture"
+      },
+      "target": {
+        "id": "order",
+        "label": "Checkout"
+      },
+      "id": "77e9f44c-0383-438b-88ba-e31e719c2171",
+      "batch": "8e89442d-1ab2-4214-9d01-ea4d7a78212a",
+      "seq": 3,
+      "intent": "Restock the kitchen",
+      "action": "order.place",
+      "risk": "irreversible",
+      "summary": "Place the order",
+      "afterText": "Saturday delivery",
+      "status": "pending",
+      "reviewed": false,
+      "at": 1795673282948
+    }
+  ],
+  "expect": [
+    "sr-undo-spoken",
+    "sr-undo-spoken"
+  ]
+}

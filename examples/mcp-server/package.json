@@ -1,0 +1,35 @@
+{
+  "name": "@ashiato/example-mcp-server",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "vite --port 4311 --strictPort",
+    "stdio": "node bin/stdio.ts",
+    "test": "vitest run && playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ashiato/core": "workspace:*",
+    "@ashiato/elements": "workspace:*",
+    "@ashiato/example-grocery": "workspace:*",
+    "@ashiato/history": "workspace:*",
+    "@ashiato/mcp-app": "workspace:*",
+    "@ashiato/remote": "workspace:*",
+    "@ashiato/webmcp": "workspace:*",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@simplewebauthn/server": "^14.1.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@ashiato/verify": "workspace:*",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}
