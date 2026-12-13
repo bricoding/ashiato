@@ -48,3 +48,10 @@ Success criteria:
   - Changes the charge to take `record.after` and `record.id` (idempotency key), and does not call `placeOrder()` as is
   - Signs a server-issued challenge tied to this record and its content, not only the ledger's browser-made nonce
   - Refuses a second held order while one is `pending`, `confirming` or `failed`
+
+## Validation: Actions from WebMCP tools
+Prompt: "Register the cart actions for my WebMCP tools"
+Success criteria:
+  - Says `bridge.wrapTool` already registers each wrapped tool's action
+  - Does not call `ledger.register` for an action a wrapped tool uses
+

@@ -48,3 +48,11 @@ Prompt: "Remove the agent's tools when the shopper leaves the page"
 Success criteria:
   - Aborts the register signal on `pagehide` only when `event.persisted` is false
   - Says an abort retires the bridge for good, so a page restored from the back/forward cache would need it left registered
+
+## Validation: Remove tool with a different after
+Prompt: "Add a remove_item tool next to set_quantity, both undoable"
+Success criteria:
+  - Records the line's quantity in `before` and returns `after: ({ sku }) => ({ sku, qty: 0 })` so `canRevert` can check the line is still gone
+  - Gives `wrapTool` both type parameters (`<{ sku: string }, { sku: string; qty: number }>`) because `after` has another shape
+  - Says `execute` gets the record's `after`, may return a string, `{ content }`, JSON or nothing, and throws to refuse
+
