@@ -34,3 +34,10 @@ Success criteria:
   - Uses `ashi-*` as plain tags, not wrapped in a Vue component
   - Sets `isCustomElement` for tags starting with `ashi-`
   - Loads the framework's own entry (`@ashiato/elements/jsx/react` or `/jsx/vue`) as types only, not the combined `@ashiato/elements/jsx`
+
+## Validation: Show a removed item
+Prompt: "The agent removed an item from the cart. How does the person see it?"
+Success criteria:
+  - Says a removed row has no mark, and `ashi-review` lists the removal with Undo
+  - Does not keep a placeholder row only to hold an `ashi-mark`
+

@@ -53,6 +53,25 @@ tags: [ashiato, webmcp, public]
    - `describe(args)` is site-written text and the `before`. No `before`, no undo. It also validates: if it throws, the agent gets the message and nothing is recorded.
    - For an irreversible tool, `describe` can return `expiresAt` so an unanswered request does not wait forever.
    - Optional: `after(args)` to freeze what is approved, `creates`, `undoForMs`, `canRevert`.
+   - `execute` gets the record's `after`: the call's arguments, or what `after(args)` returned. It can return a string, `{ content: [{ type: "text", text }] }`, any JSON value or nothing. For a reversible tool the agent gets that plus "Applied, can be undone.". A throw refuses the call and nothing is stored.
+   - `wrapTool<A, F>`: `A` is the agent's arguments, which `describe` and `after` get. `F` is what `after` returns and `execute` gets; it defaults to `A`. Give both when `after` returns another shape, as for a remove tool whose record keeps the line's quantity:
+     ```ts
+     const removeItem = bridge.wrapTool<{ sku: string }, { sku: string; qty: number }>(
+       { name: "remove_item", description: "...", inputSchema: {...}, execute: ({ sku }) => setQty(sku, 0) },
+       {
+         risk: "reversible",
+         describe: ({ sku }) => {
+           const product = catalog.get(sku);
+           const line = cart.get(sku);
+           if (!product || !line) throw new Error(`${sku} is not in the cart`);
+           return { target: { id: `line-${sku}`, label: product.name }, before: { sku, qty: line.qty }, summary: `Remove ${product.name}` };
+         },
+         after: ({ sku }) => ({ sku, qty: 0 }), // so `canRevert` can check the line is still gone
+         revert, // shared with set_quantity: puts `before` back
+         canRevert,
+       },
+     );
+     ```
    - Use `record.id` (from `execute`'s second argument) as the idempotency key for any server call.
 3. Add a finish tool and register.
    ```ts

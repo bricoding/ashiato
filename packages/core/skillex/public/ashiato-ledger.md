@@ -40,6 +40,7 @@ tags: [ashiato, core, public]
    - `irreversible`: needs `apply` (`register` throws without it). Held as `pending`; `record()` never applies it, `confirm()` does.
    - Optional: `creates: true` (undoing it also undoes later records on the same target), `undoForMs`, `canRevert(record)`.
    - `target.id` names exactly the thing `before` describes (one cart line, not the whole cart).
+   - With `@ashiato/webmcp`, `bridge.wrapTool` registers the tool's action for you. Don't also call `register` for it: a second registration of the same action throws.
 3. Start a run, record each change, end the run.
    ```ts
    ledger.startBatch("Reorder my usual groceries", { kind: "agent", name: "Shopping agent", via: "webmcp" });

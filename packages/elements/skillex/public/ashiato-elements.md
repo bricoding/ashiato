@@ -38,6 +38,7 @@ tags: [ashiato, elements, public]
    ```
    `target` matches a record's `target.id`.
    In a list your site re-renders (a cart, a table), render `ashi-mark` inside your own row markup every time, around the thing that changed. It holds no state: a new mark reads the ledger as soon as it is in the page, so throwing rows away and drawing new ones is fine. Don't keep marks in a separate list or patch them in afterwards. A mark updates itself on ledger events, so don't re-render your list on every ledger `change` just for the marks. Without a framework, plain text inside the mark is fine.
+   A removed item has no row left, so it has no mark. `ashi-review` lists the removal with Undo, and that is where the person sees it. Undo runs your `revert`, which puts the item back, and your list draws its row again. Don't keep a placeholder row just to hold a mark.
 
 ## The elements
 
