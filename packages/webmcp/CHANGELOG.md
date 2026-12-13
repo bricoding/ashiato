@@ -1,5 +1,13 @@
 # @ashiato/webmcp
 
+## 0.1.1
+
+### Patch Changes
+
+- 28fc8cc: Skills: say that `wrapTool` registers its action (so don't call `ledger.register` for it), what a tool's `execute` gets and can return, when to give `wrapTool` both type parameters (with a remove-item example), and how a removed item shows (in `ashi-review`, not as a mark).
+- Updated dependencies [28fc8cc]
+  - @ashiato/core@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

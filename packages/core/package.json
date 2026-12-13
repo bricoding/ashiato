@@ -1,6 +1,6 @@
 {
   "name": "@ashiato/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The ledger, record schema and risk policy for showing, reviewing and undoing what an AI agent changed on a site.",
   "keywords": [
     "agents",
