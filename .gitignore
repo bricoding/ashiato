@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+.superpowers/
+test-results/
+playwright-report/
+.vitest/
+storybook-static/
+site/.vitepress/cache/
+site/.vitepress/dist/
+site/reference/
+site/public/storybook/
+site/public/demo/
+CLAUDE.local.md
+
+# Review screenshots stay local; commit the logs (log.json, log.txt) and write-ups only.
+docs/reviews/**/*.png
+.skillex/

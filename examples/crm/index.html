@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ashiato demo: a CRM and its agent</title>
+    <meta
+      name="description"
+      content="A small CRM with an AI agent working in it. Run the agent, then review and undo what it changed."
+    />
+    <style>
+      /* One dark theme for the page and Ashiato. Surfaces are flat; colour only ever means something the
+         agent did: green changed, butter check this, red waiting for you. */
+      :root {
+        --bg: #12191a;
+        --side: #0e1314;
+        --ink: #eee9de;
+        --ink-2: #c3ccc8;
+        --muted: #93a3a0;
+        --line: rgba(255, 255, 255, 0.065);
+        --line-2: rgba(255, 255, 255, 0.12);
+        --hover: rgba(255, 255, 255, 0.035);
+        --radius: 8px;
+        --side-w: 184px;
+        --dock-w: 0px;
+
+        --ashi-font: Geist, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+        --ashi-radius: 8px;
+        --ashi-agent-ink: #79d39b;
+        --ashi-agent-wash: transparent;
+        --ashi-flag-ink: #f2d36b;
+        --ashi-flag-wash: rgba(242, 211, 107, 0.09);
+        --ashi-gate-ink: #e5645a;
+        --ashi-on-ink: #0e1314;
+        --ashi-surface: #12191a;
+        --ashi-text: #eee9de;
+        --ashi-muted: #93a3a0;
+        --ashi-border: rgba(255, 255, 255, 0.12);
+        --ashi-panel-surface: #0e1314;
+        --ashi-panel-text: #eee9de;
+        --ashi-panel-muted: #93a3a0;
+        --ashi-panel-border: rgba(255, 255, 255, 0.12);
+        --ashi-panel-agent-wash: rgba(121, 211, 155, 0.08);
+        --ashi-panel-flag-wash: rgba(242, 211, 107, 0.07);
+        --ashi-trail-ink: #4a5a58;
+        --ashi-focus: #ffffff;
+
+        font-family: var(--ashi-font);
+        -webkit-font-smoothing: antialiased;
+        color: var(--ink);
+        background: var(--bg);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        background: var(--bg);
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ashi-focus);
+        outline-offset: 2px;
+      }
+      .sr,
+      .demo legend,
+      .agent .turn.bot .who {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .cut {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* The app: sidebar, page, and (wide) the agent's panel as a third column. */
+      .app {
+        display: grid;
+        grid-template-columns: var(--side-w) minmax(0, 1fr);
+        min-block-size: 100vh;
+      }
+      .side {
+        position: sticky;
+        inset-block-start: 0;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        block-size: 100vh;
+        overflow-y: auto;
+        padding: 10px;
+        background: var(--side);
+        border-inline-end: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-block-size: 28px;
+        padding-inline: 4px;
+        font-weight: 600;
+      }
+      .brand span {
+        display: grid;
+        place-items: center;
+        inline-size: 20px;
+        block-size: 20px;
+        border-radius: 6px;
+        background: var(--ink);
+        color: var(--side);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .search {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-block-size: 30px;
+        padding-inline: 9px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.3);
+        color: var(--muted);
+      }
+      .search:focus-within {
+        outline: 2px solid var(--ashi-focus);
+        outline-offset: 1px;
+      }
+      .search svg {
+        flex: none;
+        inline-size: 13px;
+        block-size: 13px;
+      }
+      .search input {
+        flex: 1;
+        min-inline-size: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+      }
+      .search input::placeholder {
+        color: var(--muted);
+      }
+      .search input::-webkit-search-cancel-button {
+        display: none;
+      }
+      .search kbd {
+        font: inherit;
+        font-size: 10.5px;
+      }
+      .sections {
+        display: grid;
+        gap: 2px;
+      }
+      .sections button {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        min-block-size: 28px;
+        padding-inline: 9px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ink-2);
+        font-weight: 500;
+        text-align: start;
+        cursor: pointer;
+      }
+      .sections button:hover {
+        background: var(--hover);
+      }
+      .sections button[aria-current="page"] {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .sections svg {
+        flex: none;
+        inline-size: 15px;
+        block-size: 15px;
+      }
+      .sections b {
+        margin-inline-start: auto;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 400;
+      }
+
+      /* The demo's own controls, outside the store. */
+      .demo {
+        display: grid;
+        gap: 7px;
+        margin-block-start: auto;
+        padding: 10px 4px 2px;
+        border-block-start: 1px solid var(--line);
+      }
+      .demo p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .demo fieldset {
+        display: flex;
+        gap: 2px;
+        margin: 0;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(0, 0, 0, 0.35);
+      }
+      .demo label {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 26px;
+        padding-inline: 8px;
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 11.5px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .demo label:has(:checked) {
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .demo label:has(:focus-visible) {
+        outline: 2px solid var(--ashi-focus);
+      }
+      .demo input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .demo .long {
+        position: absolute;
+        inline-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      #mode-with + span .long {
+        position: static;
+        inline-size: auto;
+        clip-path: none;
+      }
+      .demo button {
+        justify-self: start;
+        min-block-size: 26px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink-2);
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      main {
+        min-inline-size: 0;
+        padding-block-end: 11rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .head-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 9px;
+        padding: 12px 14px 10px;
+      }
+      .sub {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #stage-totals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 22px;
+        margin: 0;
+        padding: 0 14px 10px;
+        font-size: 11.5px;
+        list-style: none;
+        font-variant-numeric: tabular-nums;
+      }
+      #stage-totals span {
+        color: var(--muted);
+      }
+
+      /* The assistant: a separate app, floating over the page it acts on. */
+      .agent {
+        position: fixed;
+        inset-block-end: 12px;
+        inset-inline: calc(var(--side-w) + 12px) calc(var(--dock-w) + 12px);
+        z-index: 900;
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+        max-inline-size: 640px;
+        margin-inline: auto;
+        padding: 10px 10px 10px 16px;
+        border: 1px solid var(--line-2);
+        border-radius: 12px;
+        background: rgba(32, 41, 42, 0.84);
+        backdrop-filter: blur(24px) saturate(1.4);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      .agent-main {
+        flex: 1;
+        min-inline-size: 0;
+      }
+      .agent-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .agent h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .agent-body {
+        display: flex;
+        flex-direction: column;
+        max-block-size: 14rem;
+        overflow-y: auto;
+      }
+      .agent-body:focus-visible {
+        outline-offset: -2px;
+      }
+      .turn {
+        margin: 2px 0 0;
+        line-height: 1.4;
+      }
+      .turn .who {
+        margin-inline-end: 6px;
+        color: var(--muted);
+      }
+      .agent[data-ran] .turn.you {
+        display: none;
+      }
+      .calls {
+        order: 3;
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .calls summary {
+        display: flex;
+        align-items: center;
+        min-block-size: 24px;
+        cursor: pointer;
+      }
+      .calls summary::marker {
+        content: "";
+      }
+      .calls summary::after {
+        content: "Show";
+        margin-inline-start: 8px;
+        text-decoration: underline;
+      }
+      .calls[open] summary::after {
+        content: "Hide";
+      }
+      .steps {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0 0 4px;
+        list-style: none;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 11px;
+      }
+      .steps:empty {
+        display: none;
+      }
+      .steps li {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        min-inline-size: 0;
+      }
+      .steps b {
+        flex: none;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .steps .args {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .steps .result {
+        flex: none;
+      }
+      .steps .result.hold,
+      .steps .result.sent {
+        color: var(--ashi-gate-ink);
+      }
+      .agent > button {
+        flex: none;
+        min-block-size: 32px;
+        padding-inline: 13px;
+        border: 0;
+        border-radius: var(--radius);
+        background: var(--ink);
+        color: #10201f;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #gate,
+      #plain-note {
+        margin: 12px 14px 0;
+        padding: 8px 12px;
+        max-inline-size: 70ch;
+        border: 1px solid var(--line-2);
+        border-radius: var(--radius);
+      }
+      #gate {
+        border-color: var(--ashi-gate-ink);
+      }
+
+      /* Tables. Each marked row is the ashi-mark itself (light DOM), so its tag sits inside the row. */
+      .table {
+        container-type: inline-size;
+        border-block-start: 1px solid var(--line);
+      }
+      ul.rows {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      ul.rows ashi-mark.row {
+        display: grid;
+        align-items: stretch;
+        min-block-size: 30px;
+        padding: 0;
+        border-radius: 0;
+        border-block-end: 1px solid var(--line);
+      }
+      /* A row that takes focus is never left under the assistant's floating bar. */
+      ul.rows ashi-mark.row,
+      .crow .who {
+        scroll-margin-block-end: 10rem;
+      }
+      ul.rows ashi-mark.row:hover {
+        background-color: var(--hover);
+      }
+      ul.rows ashi-mark.row:is([data-state-agent-flagged], :state(agent-flagged)) {
+        background-color: var(--ashi-flag-wash);
+      }
+      .deal,
+      .th {
+        grid-template-columns: minmax(0, 1fr) 176px 108px 88px 74px 108px 46px 176px;
+      }
+      .th {
+        display: grid;
+        min-block-size: 30px;
+        padding-inline-start: 3px;
+        border-block-end: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11.5px;
+        font-weight: 500;
+      }
+      .th span,
+      .cell {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-inline-size: 0;
+        padding-inline: 8px;
+        border-inline-end: 1px solid var(--line);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .th span:last-child {
+        border: 0;
+      }
+      .th .num,
+      .amount,
+      .deal .quiet {
+        justify-content: flex-end;
+      }
+      .th .col-owner {
+        justify-content: center;
+      }
+      .cell-name {
+        min-inline-size: 0;
+      }
+      .deal .cell-name strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 500;
+      }
+      .cell-company,
+      .cell-contact,
+      .cell-stage,
+      .owner {
+        color: var(--ink-2);
+      }
+      .logo {
+        flex: none;
+        display: grid;
+        place-items: center;
+        inline-size: 15px;
+        block-size: 15px;
+        border-radius: 4px;
+        background: #232d2e;
+        font-size: 8.5px;
+        font-weight: 600;
+      }
+      .quiet {
+        color: var(--muted);
+      }
+      .quiet.stale {
+        color: var(--ink);
+      }
+      .owner .av {
+        inline-size: 22px;
+        block-size: 22px;
+        font-size: 9px;
+      }
+      /* One fixed block, centred, so the discs line up down the column. */
+      .owner {
+        padding-inline-start: 10px;
+      }
+      .deal .quiet {
+        gap: 0;
+      }
+
+      /* Changes are marked, not shouted: a stripe, a small icon for the kind of change and the words. Only the
+         row that needs the person (flagged) gets a wash and an outlined tag with the diamond. */
+      .row > .ashi-mark-badge {
+        align-self: center;
+        justify-self: start;
+        gap: 6px;
+        max-inline-size: calc(100% - 12px);
+        margin: 0 6px;
+        padding: 0;
+        overflow: hidden;
+        border-color: transparent;
+        background: transparent;
+        color: var(--ink-2);
+        font-size: 11px;
+        font-weight: 450;
+        white-space: nowrap;
+      }
+      .row > .ashi-mark-badge::before {
+        flex: none;
+        border-color: var(--ashi-agent-ink);
+      }
+      .row[data-kind="move"] {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10h11M10.5 5.5 15 10l-4.5 4.5'/%3E%3C/svg%3E");
+      }
+      .row[data-kind="amount"] {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3.5h6l7 7-6 6-7-7z'/%3E%3Ccircle cx='7' cy='7' r='1'/%3E%3C/svg%3E");
+      }
+      .row[data-kind="owner"] {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='7' r='3'/%3E%3Cpath d='M2.5 16c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M13.5 5.5h4M15.5 3.5l2 2-2 2'/%3E%3C/svg%3E");
+      }
+      .row[data-kind="merge"] {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4v1.5c0 4 6 4 6 8.5v3M16 4v1.5c0 4-6 4-6 8.5'/%3E%3C/svg%3E");
+      }
+      .row[data-kind="note"] {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 3.5h11v9l-4 4h-7zM11.5 16.5v-4h4M7 7h6M7 10h4'/%3E%3C/svg%3E");
+      }
+      .row[data-kind="move"] > .ashi-mark-badge::before,
+      .row[data-kind="amount"] > .ashi-mark-badge::before,
+      .row[data-kind="owner"] > .ashi-mark-badge::before,
+      .row[data-kind="merge"] > .ashi-mark-badge::before,
+      .row[data-kind="note"] > .ashi-mark-badge::before {
+        inline-size: 13px;
+        block-size: 13px;
+        border: 0;
+        border-radius: 0;
+        background: var(--ashi-agent-ink);
+        mask: var(--icon) center / contain no-repeat;
+      }
+      ul.rows ashi-mark.row:is([data-state-agent-flagged], :state(agent-flagged)) > .ashi-mark-badge {
+        padding: 1px 5px;
+        border-color: var(--ashi-flag-ink);
+        background: transparent;
+        color: var(--ashi-flag-ink);
+        font-weight: 600;
+      }
+      ul.rows ashi-mark.row:is([data-state-agent-flagged], :state(agent-flagged)) > .ashi-mark-badge::before {
+        inline-size: 6px;
+        block-size: 6px;
+        margin-inline: 1px;
+        border: 1.5px solid currentColor;
+        border-radius: 0;
+        background: transparent;
+        mask: none;
+      }
+      ul.rows ashi-mark.row:is([data-state-reviewed], :state(reviewed)) > .ashi-mark-badge {
+        color: var(--muted);
+        border-color: var(--line-2);
+      }
+      @media (forced-colors: active) {
+        .row > .ashi-mark-badge::before {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+        }
+        .row[data-kind="move"] > .ashi-mark-badge::before,
+        .row[data-kind="amount"] > .ashi-mark-badge::before,
+        .row[data-kind="owner"] > .ashi-mark-badge::before,
+        .row[data-kind="merge"] > .ashi-mark-badge::before,
+        .row[data-kind="note"] > .ashi-mark-badge::before {
+          background: CanvasText;
+        }
+      }
+
+      .contacts {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+        align-items: start;
+      }
+      .crow {
+        grid-template-columns: minmax(0, 1fr) 80px 190px;
+        cursor: pointer;
+      }
+      .crow .who {
+        all: unset;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        min-inline-size: 0;
+        padding: 5px 12px;
+        cursor: pointer;
+      }
+      .crow .who:focus-visible {
+        outline: 2px solid var(--ashi-focus);
+        outline-offset: -2px;
+      }
+      .crow .cell-name strong,
+      .crow .cell-name small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .crow .cell-name small {
+        color: var(--muted);
+        font-size: 11.5px;
+        font-weight: 400;
+      }
+      .crow[data-selected="true"] {
+        background-color: rgba(255, 255, 255, 0.08);
+      }
+      .av {
+        flex: none;
+        display: grid;
+        place-items: center;
+        inline-size: 24px;
+        block-size: 24px;
+        border-radius: 50%;
+        background: #232d2e;
+        color: #f4efe4;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .av-e {
+        background: #7a5546;
+      }
+      .av-s {
+        background: #6a6a45;
+      }
+      .av-a {
+        background: #35666a;
+      }
+      .av.lg {
+        inline-size: 40px;
+        block-size: 40px;
+        font-size: 14px;
+      }
+      .detail {
+        padding: 12px 14px;
+        border-inline-start: 1px solid var(--line);
+      }
+      .detail header {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .detail h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .detail p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .detail .email {
+        margin-block-start: 8px;
+      }
+      .detail h3 {
+        margin: 16px 0 6px;
+        color: var(--muted);
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .detail ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .detail li {
+        padding: 7px 0;
+        border-block-start: 1px solid var(--line);
+      }
+
+      /* A narrower table (the panel beside it): first the contact and the owner's name go, then the company. */
+      @container (max-width: 900px) {
+        .deal,
+        .th {
+          grid-template-columns: minmax(0, 1fr) 150px 88px 72px 46px 46px 176px;
+        }
+        .cell-contact,
+        .th .col-contact {
+          display: none;
+        }
+        .owner {
+          justify-content: center;
+          padding-inline: 0;
+        }
+        .owner .cut {
+          position: absolute;
+          inline-size: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+      }
+      @container (max-width: 760px) {
+        .deal,
+        .th {
+          grid-template-columns: minmax(0, 1fr) 88px 72px 40px 44px 176px;
+        }
+        .cell-company,
+        .th .col-company {
+          display: none;
+        }
+        .crow {
+          grid-template-columns: minmax(0, 1fr) 80px;
+        }
+        .row.crow > .ashi-mark-badge {
+          grid-column: 1 / -1;
+          margin: 0 12px 6px;
+        }
+      }
+      /* A phone: two lines to a deal, with the mark (or how long it has been quiet) at the end of the second. */
+      @container (max-width: 560px) {
+        .th {
+          display: none;
+        }
+        ul.rows ashi-mark.deal {
+          grid-template-columns: 24px minmax(0, 1fr) auto;
+          grid-template-areas: "logo name amount" "logo stage tail";
+          column-gap: 10px;
+          align-items: center;
+          min-block-size: 48px;
+          padding: 5px 14px 5px 11px;
+        }
+        .deal .cell {
+          padding: 0;
+          border: 0;
+        }
+        .deal .cell-company {
+          display: flex;
+          grid-area: logo;
+        }
+        .deal .cell-company .cut {
+          position: absolute;
+          inline-size: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        .deal .logo {
+          inline-size: 24px;
+          block-size: 24px;
+          font-size: 12px;
+        }
+        .deal .cell-name {
+          grid-area: name;
+          font-size: 13.5px;
+        }
+        .deal .amount {
+          grid-area: amount;
+          font-size: 13.5px;
+        }
+        .deal .cell-stage {
+          grid-area: stage;
+          color: var(--muted);
+          font-size: 11.5px;
+        }
+        .deal .quiet,
+        .deal > .ashi-mark-badge {
+          grid-area: tail;
+          justify-self: end;
+          margin: 0;
+          max-inline-size: none;
+        }
+        .deal:has(> .ashi-mark-badge) .quiet {
+          display: none;
+        }
+        .deal .owner {
+          display: none;
+        }
+      }
+
+      /* The panel is the agent's layer, themed by the Ashiato tokens above. Wide: a side column the person
+         collapses sideways to a slim tab. Narrow: the bottom dock, folded by the element's own button. */
+      .ashiato-demo {
+        position: fixed;
+        inset-block-end: 12px;
+        inset-inline-start: calc(var(--side-w) + 12px);
+        z-index: 1000;
+        inline-size: min(26rem, calc(100vw - 2rem));
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      .ashiato-demo[hidden] {
+        display: none;
+      }
+      .ashiato-demo ashi-review::part(panel) {
+        max-inline-size: none;
+        border-block-start-width: 1px;
+        border-block-start-color: var(--ashi-panel-border);
+      }
+      .ashiato-demo:has(ashi-review[folded]) {
+        inline-size: max-content;
+      }
+      .ashiato-demo ashi-review[folded]::part(panel) {
+        background: rgba(32, 41, 42, 0.88);
+        backdrop-filter: blur(24px) saturate(1.4);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      }
+      .ashiato-demo ashi-review::part(header) {
+        padding: 10px 14px;
+      }
+      /* Compact steps: the action sits at the end of its line, and under it on the flagged step. */
+      .ashiato-demo ashi-review::part(item) {
+        grid-template-columns: 14px minmax(0, 1fr) auto;
+        padding-block: 5px;
+        font-size: 12px;
+      }
+      /* The flagged and the waiting step carry more than one line of controls, so those go under the words. */
+      .ashiato-demo ashi-review::part(item-flagged),
+      .ashiato-demo ashi-review::part(item-gate) {
+        grid-template-columns: 14px minmax(0, 1fr);
+        row-gap: 4px;
+      }
+      .ashiato-demo ashi-review::part(action) {
+        grid-column: -2;
+        align-self: center;
+        margin-block-start: 0;
+      }
+      /* The panel gets the same icons as the table, and a lock for the email that waits. Colours are written
+         into the images, so forced-colours mode keeps the library's own shapes. */
+      @media (forced-colors: none) {
+        .ashiato-demo ashi-review::part(change-crm-move)::before,
+        .ashiato-demo ashi-review::part(change-crm-amount)::before,
+        .ashiato-demo ashi-review::part(change-crm-owner)::before,
+        .ashiato-demo ashi-review::part(change-crm-merge)::before,
+        .ashiato-demo ashi-review::part(change-crm-note)::before,
+        .ashiato-demo ashi-review::part(item-gate)::before {
+          border-radius: 0;
+          background: var(--ashi-panel-surface) center / contain no-repeat;
+        }
+        .ashiato-demo ashi-review::part(change-crm-move)::before {
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2379d39b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10h11M10.5 5.5 15 10l-4.5 4.5'/%3E%3C/svg%3E");
+        }
+        .ashiato-demo ashi-review::part(change-crm-amount)::before {
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2379d39b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3.5h6l7 7-6 6-7-7z'/%3E%3Ccircle cx='7' cy='7' r='1'/%3E%3C/svg%3E");
+        }
+        .ashiato-demo ashi-review::part(change-crm-owner)::before {
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2379d39b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='7' r='3'/%3E%3Cpath d='M2.5 16c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M13.5 5.5h4M15.5 3.5l2 2-2 2'/%3E%3C/svg%3E");
+        }
+        .ashiato-demo ashi-review::part(change-crm-merge)::before {
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2379d39b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4v1.5c0 4 6 4 6 8.5v3M16 4v1.5c0 4-6 4-6 8.5'/%3E%3C/svg%3E");
+        }
+        .ashiato-demo ashi-review::part(change-crm-note)::before {
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2379d39b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 3.5h11v9l-4 4h-7zM11.5 16.5v-4h4M7 7h6M7 10h4'/%3E%3C/svg%3E");
+        }
+        .ashiato-demo ashi-review::part(item-gate)::before {
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23e5645a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9'/%3E%3Crect x='4' y='9' width='12' height='8' rx='2' fill='%23e5645a'/%3E%3C/svg%3E");
+        }
+        .ashiato-demo ashi-review::part(pin-gate) {
+          background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23e5645a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9'/%3E%3Crect x='4' y='9' width='12' height='8' rx='2' fill='%23e5645a'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+        }
+      }
+      .dock-toggle {
+        display: none;
+      }
+      /* Between the phone and the side column, the assistant sits above the folded dock. */
+      @media (max-width: 1099px) and (min-width: 750px) {
+        body:has(#dock:not([hidden])) .agent {
+          inset-block-end: 72px;
+        }
+      }
+      @media (min-width: 1100px) {
+        body:has(#dock:not([hidden])) {
+          --dock-w: 19rem;
+        }
+        body:has(#dock[data-collapsed]:not([hidden])) {
+          --dock-w: 3rem;
+        }
+        .app {
+          grid-template-columns: var(--side-w) minmax(0, 1fr) auto;
+        }
+        .ashiato-demo {
+          position: sticky;
+          inset: 0 auto auto;
+          z-index: auto;
+          align-self: start;
+          display: flex;
+          flex-direction: column;
+          inline-size: 19rem;
+          block-size: 100vh;
+          border-radius: 0;
+          box-shadow: none;
+          background: var(--side);
+          border-inline-start: 1px solid var(--line);
+        }
+        .ashiato-demo[hidden] {
+          display: none;
+        }
+        .ashiato-demo:has(ashi-review[folded]) {
+          inline-size: 19rem;
+        }
+        .dock-toggle {
+          display: flex;
+          flex: none;
+          align-items: center;
+          gap: 8px;
+          min-block-size: 32px;
+          padding: 0 14px;
+          border: 0;
+          border-block-end: 1px solid var(--line);
+          background: transparent;
+          color: var(--muted);
+          font-size: 11.5px;
+          font-weight: 600;
+          cursor: pointer;
+          text-align: start;
+        }
+        .dock-toggle:hover {
+          background: var(--hover);
+        }
+        .dock-toggle:focus-visible {
+          outline-offset: -2px;
+        }
+        .dock-toggle .chev {
+          margin-inline-start: auto;
+          inline-size: 14px;
+          block-size: 14px;
+        }
+        .dock-count {
+          min-inline-size: 18px;
+          padding: 0 5px;
+          border-radius: 6px;
+          background: rgba(255, 255, 255, 0.14);
+          color: var(--ink);
+          font-size: 11px;
+          text-align: center;
+        }
+        .ashiato-demo ashi-review {
+          flex: 1;
+          min-block-size: 0;
+          display: block;
+          overflow: hidden;
+        }
+        .ashiato-demo ashi-review::part(panel) {
+          border-radius: 0;
+          border: 0;
+          max-block-size: calc(100vh - 32px);
+          block-size: 100%;
+        }
+        /* Collapsed sideways: a slim tab with the count, and the table takes the width back. */
+        .ashiato-demo[data-collapsed] {
+          inline-size: 3rem;
+        }
+        .ashiato-demo[data-collapsed] ashi-review {
+          display: none;
+        }
+        .ashiato-demo[data-collapsed] .dock-toggle {
+          flex-direction: column;
+          justify-content: flex-start;
+          padding: 12px 0;
+          inline-size: 100%;
+          min-block-size: 0;
+          border-block-end: 0;
+          writing-mode: vertical-rl;
+        }
+        .ashiato-demo[data-collapsed] .dock-toggle .chev {
+          margin: 0;
+          transform: rotate(180deg);
+        }
+        .ashiato-demo[data-collapsed] .dock-count {
+          writing-mode: horizontal-tb;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .ashiato-demo {
+          transition: inline-size 0.2s ease;
+        }
+        ul.rows ashi-mark.row {
+          transition:
+            background-color 0.4s ease,
+            border-color 0.4s ease;
+        }
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        .agent,
+        .ashiato-demo ashi-review[folded]::part(panel),
+        .sections {
+          background: #20292a;
+          backdrop-filter: none;
+        }
+      }
+      @media (max-width: 1099px) {
+        .ashiato-demo ashi-review:not([folded])::part(panel) {
+          max-block-size: 55vh;
+        }
+        .ashiato-demo:has(ashi-review:not([folded])) {
+          inset-inline: 0;
+          inset-block-end: 0;
+          inline-size: auto;
+          border-radius: 0;
+        }
+      }
+      /* A phone: the assistant, then the site; the sections move to a bar at the bottom, under the dock. */
+      @media (max-width: 749px) {
+        :root {
+          --side-w: 0px;
+        }
+        .app {
+          grid-template-columns: minmax(0, 1fr);
+          align-content: start;
+        }
+        .agent {
+          position: static;
+          margin: 10px 14px;
+        }
+        .agent-where,
+        .calls {
+          display: none;
+        }
+        .agent > button,
+        .demo button {
+          min-block-size: 44px;
+        }
+        .side {
+          position: static;
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          block-size: auto;
+          overflow: visible;
+          border-inline-end: 0;
+          border-block-end: 1px solid var(--line);
+        }
+        .search {
+          min-block-size: 44px;
+        }
+        .search input {
+          font-size: 16px;
+        }
+        .search kbd,
+        .demo p {
+          display: none;
+        }
+        .demo {
+          grid-column: 1 / -1;
+          grid-template-columns: 1fr auto;
+          align-items: center;
+          gap: 12px;
+          margin: 0;
+          padding: 0;
+          border: 0;
+        }
+        .demo label {
+          min-block-size: 44px;
+        }
+        .sections {
+          position: fixed;
+          inset-inline: 8px;
+          inset-block-end: 8px;
+          z-index: 950;
+          grid-template-columns: 1fr 1fr;
+          padding: 4px;
+          border: 1px solid var(--line-2);
+          border-radius: 12px;
+          background: rgba(32, 41, 42, 0.9);
+          backdrop-filter: blur(24px) saturate(1.4);
+          -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        }
+        .sections button {
+          justify-content: center;
+          min-block-size: 44px;
+        }
+        .sections b {
+          margin-inline-start: 0;
+        }
+        main {
+          padding-block-end: 9rem;
+        }
+        .contacts {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .detail {
+          border-inline-start: 0;
+        }
+        .ashiato-demo {
+          inset-inline: 8px;
+          inset-block-end: 68px;
+        }
+        .ashiato-demo:has(ashi-review[folded]) {
+          inline-size: auto;
+        }
+        .ashiato-demo ashi-review[folded]::part(panel) {
+          inline-size: auto;
+        }
+        .ashiato-demo:has(ashi-review:not([folded])) {
+          inset-block-end: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="agent" id="agent" aria-labelledby="agent-h">
+      <div class="agent-main">
+        <header class="agent-title">
+          <h2 id="agent-h">Your assistant</h2>
+          <span class="agent-where">, a separate app (scripted, no model)</span>
+        </header>
+        <div class="agent-body" id="agent-body" tabindex="0" role="region" aria-label="Assistant transcript">
+          <p class="turn you">
+            <span class="who">You</span>
+            <span>Tidy my pipeline before Monday's review and follow up with anyone who went quiet.</span>
+          </p>
+          <details class="calls" id="calls" hidden>
+            <summary id="calls-sum">Tool calls</summary>
+            <ol class="steps" id="steps" aria-label="Tool calls"></ol>
+          </details>
+          <p class="turn bot">
+            <span class="who">Assistant</span><span id="asst-msg">Press Run the agent and I'll get started.</span>
+          </p>
+        </div>
+      </div>
+      <button id="run" type="button">Run the agent</button>
+    </section>
+
+    <div class="app">
+      <div class="side">
+        <div class="brand"><span aria-hidden="true">S</span>Storybook CRM</div>
+        <label class="search"
+          ><svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="9" r="5" />
+            <path d="m13 13 4 4" /></svg
+          ><input id="search" type="search" placeholder="Search" aria-label="Search deals and contacts" /><kbd>⌘K</kbd>
+        </label>
+        <nav class="sections" aria-label="Sections">
+          <button type="button" id="nav-deals" aria-current="page">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3.5" width="3.6" height="13" rx="1" />
+              <rect x="8.2" y="3.5" width="3.6" height="9" rx="1" />
+              <rect x="13.4" y="3.5" width="3.6" height="6" rx="1" /></svg
+            ><span>Deals</span><b id="nav-deal-count"></b>
+          </button>
+          <button type="button" id="nav-contacts">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="7" r="3" />
+              <path d="M4.5 16.5c.7-3 3-4.5 5.5-4.5s4.8 1.5 5.5 4.5" /></svg
+            ><span>Contacts</span><b id="nav-contact-count"></b>
+          </button>
+        </nav>
+        <div class="demo">
+          <p>Ashiato demo. Everything runs in your browser.</p>
+          <fieldset>
+            <legend>Ashiato</legend>
+            <label
+              ><input type="radio" name="mode" value="with" id="mode-with" checked /><span
+                >With<span class="long"> Ashiato</span></span
+              ></label
+            >
+            <label
+              ><input type="radio" name="mode" value="without" id="mode-without" /><span
+                >Without<span class="long"> Ashiato</span></span
+              ></label
+            >
+          </fieldset>
+          <button id="reset" type="button">Reset demo</button>
+        </div>
+      </div>
+
+      <main>
+        <p id="gate" tabindex="-1" hidden>
+          One follow-up email is waiting for you. A real CRM sends you to its own confirm step to send it. This demo has
+          none.
+        </p>
+        <p id="plain-note" hidden></p>
+
+        <section id="view-deals" aria-labelledby="deals-h">
+          <div class="head-row">
+            <h1 id="deals-h">Deals</h1>
+            <p class="sub" id="deal-count"></p>
+          </div>
+          <ul id="stage-totals" aria-label="Amount by stage"></ul>
+          <div class="table">
+            <div class="th" id="deal-head" aria-hidden="true">
+              <span>Deal</span><span class="col-company">Company</span><span class="col-contact">Contact</span
+              ><span>Stage</span><span class="num">Amount</span><span class="col-owner">Owner</span
+              ><span class="num">Quiet</span><span>What changed</span>
+            </div>
+            <ul class="rows" id="deal-list" aria-label="Deals"></ul>
+          </div>
+        </section>
+
+        <section id="view-contacts" aria-labelledby="contacts-h" hidden>
+          <div class="head-row">
+            <h1 id="contacts-h">Contacts</h1>
+            <p class="sub" id="contact-count"></p>
+          </div>
+          <div class="contacts">
+            <div class="table">
+              <ul class="rows" id="contact-list" aria-label="Contacts"></ul>
+            </div>
+            <div class="detail" id="detail"></div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="ashiato-demo" id="dock" aria-label="Your assistant's changes" hidden>
+        <button class="dock-toggle" id="dock-toggle" type="button" aria-expanded="true" aria-controls="review">
+          <span>Assistant changes</span><span class="dock-count" id="dock-count"></span>
+          <svg
+            class="chev"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m8 5 5 5-5 5" />
+          </svg>
+        </button>
+        <ashi-review id="review" collapsible folded></ashi-review>
+      </aside>
+    </div>
+
+    <ashi-announcer></ashi-announcer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+{% comment %}
+  Ashiato app embed (target: head). Two parts:
+  1. An inline hook that runs before Shopify's module scripts. It replaces modelContext.registerTool
+     and queues Shopify's WebMCP tools until the bundle is ready. If the bundle hasn't taken over
+     after 5 seconds, the queued tools register unwrapped, so the store keeps working without Ashiato.
+  2. The bundle (deferred), which wraps the queued tools and adds the review panel and announcer.
+  Shopify's inline adapter loads its WebMCP module at once when localStorage says it loaded before,
+  and then registers its tools before this hook exists (spike finding S1). The hook removes that flag
+  and ignores Shopify's write of it, so every load waits for DOMContentLoaded and the hook goes first.
+  If the tools were registered before the hook anyway, hook.late lists them and nothing is wrapped.
+{% endcomment %}
+<script>
+  (function () {
+    var mc = document.modelContext || navigator.modelContext;
+    if (!mc || typeof mc.registerTool !== 'function' || mc.__ashiato) return;
+    var hook = { orig: mc.registerTool.bind(mc), queue: [], seen: [], passed: [], late: [] };
+    mc.__ashiato = hook;
+    var FLAG = 'shopify:webmcp_adapter_loaded';
+    try {
+      localStorage.removeItem(FLAG);
+      var setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this === localStorage && key === FLAG) return;
+        return setItem.call(this, key, value);
+      };
+    } catch (e) {}
+    Promise.resolve(typeof mc.getTools === 'function' ? mc.getTools() : [])
+      .then(function (tools) {
+        if (hook.seen.length) return;
+        (tools || []).forEach(function (t) {
+          hook.late.push(t && t.name);
+        });
+      })
+      .catch(function () {});
+    mc.registerTool = function (tool, options) {
+      hook.seen.push(tool && tool.name);
+      if (hook.wrap) return hook.orig(hook.wrap(tool), options);
+      return new Promise(function (resolve, reject) {
+        hook.queue.push({ tool: tool, options: options, resolve: resolve, reject: reject });
+      });
+    };
+    setTimeout(function () {
+      if (hook.wrap) return;
+      hook.failed = true;
+      hook.wrap = function (tool) {
+        hook.passed.push(tool && tool.name);
+        return tool;
+      };
+      hook.queue.splice(0).forEach(function (p) {
+        try {
+          p.resolve(hook.orig(p.tool, p.options));
+        } catch (e) {
+          p.reject(e);
+        }
+      });
+    }, 5000);
+  })();
+</script>
+{{ 'ashiato.css' | asset_url | stylesheet_tag }}
+<style>
+  .ashiato-shopify {
+    position: fixed;
+    inset-block-end: 1.5rem;
+    inset-inline-end: 1rem;
+    z-index: 1000;
+    max-inline-size: min(26rem, calc(100vw - 2rem));
+    max-block-size: 60vh;
+    overflow: auto;
+  }
+</style>
+<script src="{{ 'ashiato-shopify.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Ashiato",
+  "target": "head",
+  "settings": []
+}
+{% endschema %}

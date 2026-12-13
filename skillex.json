@@ -1,0 +1,12 @@
+{
+  "Install": {
+    "Strategy": "local-dev-dependency",
+    "PackageManager": "pnpm"
+  },
+  "Version": 4,
+  "Rules": [
+    { "Scope": "packages/core/**", "Skills": ["packages/core/skillex/private/core-invariants.md"] },
+    { "Scope": "packages/elements/**", "Skills": ["packages/elements/skillex/private/elements-contract.md"] },
+    { "Scope": "examples/grocery/**", "DependencyBoundary": "examples/grocery" }
+  ]
+}

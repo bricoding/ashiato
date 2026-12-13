@@ -1,0 +1,36 @@
+body {
+  font-family: var(--ashi-font, system-ui);
+  color: var(--ashi-text, #111111);
+  background: var(--ashi-surface, #ffffff);
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem;
+  line-height: 1.45;
+}
+main {
+  display: grid;
+  gap: 1.25rem;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+input {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+}
+button {
+  font: inherit;
+  padding: 0.35rem 0.75rem;
+}
+#cart,
+#placed {
+  padding-left: 1.2rem;
+}
+#cart li {
+  margin: 0.35rem 0;
+}
+.qty {
+  color: var(--ashi-muted, #5a6274);
+}

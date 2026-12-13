@@ -1,0 +1,149 @@
+{
+  "$description": "Fresh Market brand (grocery example), dark: overrides only the tokens that change from fresh.tokens.json.",
+  "ashi": {
+    "agent-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5412, 0.6353, 1],
+        "hex": "#8aa2ff"
+      }
+    },
+    "agent-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0941, 0.1216, 0.2],
+        "hex": "#181f33"
+      }
+    },
+    "flag-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9412, 0.6902, 0.2902],
+        "hex": "#f0b04a"
+      }
+    },
+    "flag-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1961, 0.1686, 0.1294],
+        "hex": "#322b21"
+      }
+    },
+    "gate-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 0.5412, 0.502],
+        "hex": "#ff8a80"
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0902, 0.1098, 0.149],
+        "hex": "#171c26"
+      }
+    },
+    "text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.902, 0.9137, 0.9373],
+        "hex": "#e6e9ef"
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.6039, 0.6392, 0.7098],
+        "hex": "#9aa3b5"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1686, 0.1961, 0.2549],
+        "hex": "#2b3241"
+      }
+    },
+    "panel-surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0902, 0.1098, 0.149],
+        "hex": "#171c26"
+      }
+    },
+    "panel-text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.902, 0.9137, 0.9373],
+        "hex": "#e6e9ef"
+      }
+    },
+    "panel-muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.6039, 0.6392, 0.7098],
+        "hex": "#9aa3b5"
+      }
+    },
+    "panel-border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1686, 0.1961, 0.2549],
+        "hex": "#2b3241"
+      }
+    },
+    "panel-agent-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0941, 0.1216, 0.2],
+        "hex": "#181f33"
+      }
+    },
+    "panel-flag-wash": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1961, 0.1686, 0.1294],
+        "hex": "#322b21"
+      }
+    },
+    "trail-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4353, 0.4784, 0.5647],
+        "hex": "#6f7a90"
+      }
+    },
+    "on-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0902, 0.1098, 0.149],
+        "hex": "#171c26"
+      }
+    },
+    "focus": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.902, 0.9137, 0.9373],
+        "hex": "#e6e9ef"
+      }
+    }
+  }
+}

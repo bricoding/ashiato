@@ -1,0 +1,20 @@
+{
+  "name": "@ashiato/site",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "copy": "node scripts/copy.ts",
+    "dev": "node scripts/copy.ts && vitepress dev",
+    "build": "pnpm --dir ../packages/elements build-storybook && pnpm --dir ../examples/crm build && node scripts/copy.ts && vitepress build",
+    "test": "pnpm build && vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitepress": "1.6.4",
+    "vitest": "^5.1.1"
+  }
+}

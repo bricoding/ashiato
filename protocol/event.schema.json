@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashiato:protocol:0.1:event",
+  "title": "Ashiato ledger event (protocol 0.1)",
+  "description": "One ledger event: its type, its detail and, where the transport sends one (SSE), the snapshot just after it. In SSE the type is the `event:` field and the data is { detail, state }; the stream's opening `event: state` carries a snapshot instead (snapshot.schema.json). Records in a detail go through the same redaction as the snapshot's. Strict on purpose, to test senders: a reader ignores fields it doesn't know. See docs/PROTOCOL.md.",
+  "type": "object",
+  "required": ["type", "detail"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "enum": ["change", "batchstart", "batchend", "human", "active"] },
+    "detail": true,
+    "state": { "$ref": "urn:ashiato:protocol:0.1:snapshot" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "change" } } },
+      "then": { "properties": { "detail": { "$ref": "urn:ashiato:protocol:0.1:record" } } }
+    },
+    {
+      "if": { "properties": { "type": { "enum": ["batchstart", "batchend"] } } },
+      "then": { "properties": { "detail": { "$ref": "urn:ashiato:protocol:0.1:snapshot#/$defs/batch" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "human" } } },
+      "then": { "properties": { "detail": { "$ref": "#/$defs/human" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "active" } } },
+      "then": {
+        "properties": {
+          "detail": { "oneOf": [{ "$ref": "urn:ashiato:protocol:0.1:record#/$defs/target" }, { "type": "null" }] }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "human": {
+      "description": "What the person did. One event per successful action; Undo all is one event however many records it reverted.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "record"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["revert", "keep", "confirm", "decline"] },
+            "record": { "$ref": "urn:ashiato:protocol:0.1:record" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "batch", "records"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "revert-all" },
+            "batch": { "type": "string", "minLength": 1 },
+            "records": {
+              "description": "Every record this call reverted, cascades included, in the order it reverted them.",
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "urn:ashiato:protocol:0.1:record" }
+            },
+            "failed": {
+              "description": "Set when it stopped at a failed undo: that record, still applied, and why.",
+              "type": "object",
+              "required": ["record", "reason"],
+              "additionalProperties": false,
+              "properties": { "record": { "$ref": "urn:ashiato:protocol:0.1:record" }, "reason": { "type": "string" } }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
