@@ -16,7 +16,7 @@
     "skillex:check": "skillex test validate --check",
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-version.ts && pnpm install --lockfile-only",
-    "release": "pnpm build && changeset publish"
+    "release": "pnpm build && node scripts/stage-publish.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",

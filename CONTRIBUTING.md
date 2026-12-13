@@ -34,11 +34,12 @@ Only `@ashiato/core`, `@ashiato/elements` and `@ashiato/webmcp` are meant for np
 
 1. Any change to a published package needs a changeset: run `pnpm changeset`, pick the packages and the bump, and write one line for the changelog. Commit the file it creates in `.changeset/`.
 2. Running the Release workflow with changesets on `main` opens (or updates) a "Version packages" pull request that bumps versions and writes the changelogs.
-3. Merging that pull request and running the workflow again publishes to npm. There is no npm token: the workflow uses npm trusted publishing, which also adds provenance.
+3. Merging that pull request and running the workflow again stages the new versions on npm (`npm stage publish`). There is no npm token: the workflow uses npm trusted publishing, which also adds provenance.
+4. A staged version stays hidden until the owner approves it: on npmjs.com, account settings, Staged Packages, Approve (or `npm stage approve <stage-id>`). Approving asks for their two-factor code. A version still waiting for approval can't be staged again, so approve or reject it before rerunning the workflow.
 
 Setup the owner does once, by hand:
 
 - Claim the `@ashiato` scope (an npm organisation).
-- On npmjs.com, add a trusted publisher to each of the three packages: repository `bricoding/ashiato`, workflow `release.yml`. A package has to exist before you can do this. The three are already versioned at 0.1.0 with their changelogs, so publish them once by hand from a clean `main`: `npm login`, then `pnpm release` (it builds and publishes whichever of the three are not on npm yet). Or use npm's option to set up a trusted publisher for a new package, if it offers one. After that, the workflow publishes.
+- On npmjs.com, add a trusted publisher to each of the three packages: repository `bricoding/ashiato`, workflow `release.yml`, no environment, with "Allow npm publish" and "Allow npm dist-tag" unticked, so it can only stage. Under Publishing access, require two-factor authentication and disallow tokens.
 - In the GitHub repo settings: turn on private vulnerability reporting, set Pages to deploy from GitHub Actions, and allow Actions to create pull requests (Settings, Actions, General).
 - Workflows skip themselves while the repo is private, so nothing runs until the code is in the public repo.
