@@ -1,6 +1,6 @@
 {
   "name": "@ashiato/elements",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-free web components (ashi-mark, ashi-review, ashi-announcer) that show what an AI agent changed and let the person review and undo it.",
   "keywords": [
     "accessibility",
