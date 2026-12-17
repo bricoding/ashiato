@@ -117,6 +117,8 @@ export interface WrapOptions<A = any, F = A> {
   undoForMs?: Handler["undoForMs"];
   /** Site check before an undo, under its lock: `true` lets it run, a string refuses with that reason (D48). */
   canRevert?: Handler["canRevert"];
+  /** Live value of the target, shaped like `after`. The ledger refuses an undo when it differs from `after`. */
+  current?: Handler["current"];
   /** Per call. Validates the arguments: a throw is returned to the agent and nothing is recorded. */
   describe(args: A): Description;
   /**
@@ -426,12 +428,18 @@ export function webmcp(ledger: Ledger, opts: BridgeOptions = {}): Bridge {
     if (names.has(def.name)) throw new Error(`Tool "${def.name}" is already wrapped`);
     const action = w.action ?? def.name;
     const risk = riskFor(def.name, w.risk, def.annotations, !!w.revert);
+    // wrapTool refuses a duplicate name, so this warns once per tool.
+    if (risk === "reversible" && !w.canRevert && !w.current)
+      console.warn(
+        `@ashiato/webmcp: tool "${def.name}" can be undone but has no current or canRevert, so an undo can overwrite the person's later edits.`,
+      );
     ledger.register(action, {
       risk,
       creates: w.creates,
       revert: w.revert,
       undoForMs: w.undoForMs,
       canRevert: w.canRevert,
+      current: w.current,
       // Agent time (reversible, status "applied"): the call's options, and its result kept for the agent.
       // Confirm time (irreversible): the same arguments, no options; the result has no one to go to.
       apply: async (record: ChangeRecord) => {

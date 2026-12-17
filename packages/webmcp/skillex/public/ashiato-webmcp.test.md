@@ -52,7 +52,7 @@ Success criteria:
 ## Validation: Remove tool with a different after
 Prompt: "Add a remove_item tool next to set_quantity, both undoable"
 Success criteria:
-  - Records the line's quantity in `before` and returns `after: ({ sku }) => ({ sku, qty: 0 })` so `canRevert` can check the line is still gone
+  - Records the line's quantity in `before` and returns `after: ({ sku }) => ({ sku, qty: 0 })` so `current` can check the line is still gone
   - Gives `wrapTool` both type parameters (`<{ sku: string }, { sku: string; qty: number }>`) because `after` has another shape
   - Says `execute` gets the record's `after`, may return a string, `{ content }`, JSON or nothing, and throws to refuse
 

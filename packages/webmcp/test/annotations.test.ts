@@ -2,9 +2,15 @@
 // `ToolAnnotations` and the WebMCP draft of 24 November 2026 (see README).
 import { Ledger } from "@ashiato/core";
 import type { Risk } from "@ashiato/core";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { webmcp } from "../src/index.js";
 import type { ToolAnnotations, WrapOptions } from "../src/index.js";
+
+// These fixtures wrap reversible tools with no current or canRevert; keep the dev warning out of the log.
+beforeEach(() => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
 
 function setup() {
   const ledger = new Ledger({ verify: () => false });

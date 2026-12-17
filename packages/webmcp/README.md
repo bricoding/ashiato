@@ -52,7 +52,7 @@ To draw the records on the page, add [`@ashiato/elements`](https://github.com/br
 ## Main names
 
 - `webmcp(ledger, options)`: makes a bridge. `options` are `actor`, `intent` and `idleMs`.
-- `bridge.wrapTool(def, options)`: registers the action on the ledger and returns a tool. The site sets `risk`, `describe`, `revert` and, optionally, `after`, `creates`, `undoForMs` and `canRevert`.
+- `bridge.wrapTool(def, options)`: registers the action on the ledger and returns a tool. The site sets `risk`, `describe`, `revert` and, optionally, `after`, `creates`, `undoForMs`, `current` and `canRevert`.
 - `bridge.finishTool(def)`: a tool the agent calls when it is done. It ends the run and returns the summary.
 - `bridge.register(tools, { signal })`: offers the tools to `document.modelContext`, falling back to `navigator.modelContext`. Abort the signal to unregister them.
 - `bridge.resume()`: rejoins a run carried to a new page.
@@ -73,7 +73,7 @@ The rest of this page is detail for people changing the bridge.
 
 ## How calls behave
 
-- **Risk is the site's.** `wrapTool` registers the action on the ledger once (action name = tool name unless `action` is given) with the site's `risk`, `creates` and `revert`, plus the optional undo limits `undoForMs` and `canRevert` (D48: past the time, or when `canRevert` refuses, the person's undo is refused with a reason). The agent's arguments never set or lower it. Without `risk`, the site's own annotations set it (see the annotation check below).
+- **Risk is the site's.** `wrapTool` registers the action on the ledger once (action name = tool name unless `action` is given) with the site's `risk`, `creates` and `revert`, plus the optional undo limits `undoForMs`, `current` and `canRevert` (D48: past the time, when `current` (the live value, shaped like `after`) differs from `after`, or when `canRevert` refuses, the person's undo is refused with a reason). A reversible tool with neither `current` nor `canRevert` logs a console warning once, since an undo could overwrite the person's later edits. The agent's arguments never set or lower it. Without `risk`, the site's own annotations set it (see the annotation check below).
 - **Results carry only their own line** (D32). They don't repeat the ledger's summary; the finish tool returns the full `toAgentText()` once. Every pending, refused or failed call still says so in its own line.
 - **Reads** are recorded (`done`), then the bridge runs `execute` and returns its result ("Read. Nothing was changed." if it has none).
 - **Reversible** calls run `execute` as the ledger's `apply`; the site's text comes first, then "Applied, can be undone."

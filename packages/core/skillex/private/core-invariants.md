@@ -34,7 +34,7 @@ Every invariant has a unit test. Write the failing test, then the code. `pnpm --
 - Confirming ends the batch; every other record in it is final. Pending and failed records stay in view across runs until the person decides.
 - `revertAll({ batch? })` reverts the batch's applied records newest first, under one lock, and stops at the first failed or timed-out undo. It fires one `human` event of kind `revert-all` after all state has settled.
 - Undo in order: an undo is refused while a change on its target that landed after it stands (later applied, or confirmed later; the ledger keeps a private landing order, since a confirm lands after records made later; a confirm stores `confirmedAfterSeq` so `import()` rebuilds it). A `creates` undo's own cascade doesn't count. `state-machine.test.ts` checks it as invariant 9 and with a per-target value.
-- Undo limits: `reversibleUntil` and `Handler.canRevert` refuse an undo with `ok: false` and no event. They do not apply to cascaded records.
+- Undo limits: `reversibleUntil`, `Handler.current` (live value must equal `record.after`, by `canonical`) and `Handler.canRevert` refuse an undo with `ok: false` and no event; `current` runs first, both under the lock and within `stepTimeoutMs`. They do not apply to cascaded records.
 
 ## import()
 

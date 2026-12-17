@@ -11,6 +11,14 @@ const text = (r: ToolResult) => r.content.map((c) => c.text).join("\n");
 
 type Line = { sku: string; qty: number };
 
+// Most fixtures here wrap reversible tools with no current or canRevert; keep their warning out of the log.
+// The dev-warning tests below read the spy.
+let warn: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => warn.mockRestore());
+
 function setup(opts: { idleMs?: number } = {}) {
   const ledger = new Ledger({ verify: ({ proof }) => proof === PROOF });
   const bridge = webmcp(ledger, { actor: AGENT, intent: "Agent session", ...opts });
@@ -203,6 +211,58 @@ describe("undo limits (D48)", () => {
     clock = 1600;
     expect(await ledger.revert(eggs!.id)).toEqual({ ok: false, reason: "This can no longer be undone." });
     expect(cart).toHaveLength(2);
+  });
+});
+
+describe("current and the undo dev warning", () => {
+  const wrapOne = (name: string, extra: Partial<Parameters<ReturnType<typeof webmcp>["wrapTool"]>[1]> = {}) => {
+    const bridge = webmcp(new Ledger(), { actor: AGENT, intent: "Agent session" });
+    const wrapped = bridge.wrapTool({ name, description: "Set", execute: () => "ok" }, {
+      risk: "reversible",
+      describe: () => ({ target: { id: "t", label: "Thing" }, before: { v: 1 }, summary: "Set" }),
+      revert: () => {},
+      ...extra,
+    } as never);
+
+    return { bridge, wrapped };
+  };
+
+  it("warns once for a reversible tool with neither current nor canRevert", () => {
+    wrapOne("set_thing");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      '@ashiato/webmcp: tool "set_thing" can be undone but has no current or canRevert, so an undo can overwrite the person\'s later edits.',
+    );
+  });
+
+  it("does not warn with current, with canRevert, or for reads and irreversible tools", () => {
+    wrapOne("a", { current: () => 1 });
+    wrapOne("b", { canRevert: () => true });
+    wrapOne("c", { risk: "read", revert: undefined } as never);
+    wrapOne("d", { risk: "irreversible", revert: undefined } as never);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("passes current to the ledger: an undo over a changed live value is refused", async () => {
+    let live = { v: 2 };
+    const ledger = new Ledger();
+    const bridge = webmcp(ledger, { actor: AGENT, intent: "Agent session" });
+    const tool = bridge.wrapTool({ name: "set_thing", description: "Set", execute: () => "ok" }, {
+      risk: "reversible",
+      current: () => live,
+      after: () => ({ v: 2 }),
+      describe: () => ({ target: { id: "t", label: "Thing" }, before: { v: 1 }, summary: "Set" }),
+      revert: () => {},
+    } as never);
+
+    await tool.execute({});
+    ledger.endBatch();
+    const [r] = ledger.current();
+    live = { v: 3 };
+    expect((await ledger.revert(r!.id)).ok).toBe(false);
+    live = { v: 2 };
+    expect(await ledger.revert(r!.id)).toEqual({ ok: true });
+    expect(warn).not.toHaveBeenCalled();
   });
 });
 
@@ -772,7 +832,7 @@ describe("register", () => {
 
   it("one rejected registerTool doesn't reject the rest; AbortError is ignored, others are reported", async () => {
     const { bridge, add, history, place } = setup();
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warn.mockClear(); // setup() wrapped reversible tools with no current or canRevert
     const ac = new AbortController();
     const registered: string[] = [];
     g.document = {
@@ -794,7 +854,6 @@ describe("register", () => {
     expect(res.failed).toEqual([{ name: "add_to_cart", reason: expect.stringContaining("Duplicate") }]);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]?.[0])).toContain("add_to_cart");
-    warn.mockRestore();
   });
 
   it("also unregisters through an older implementation's handle or unregisterTool()", async () => {

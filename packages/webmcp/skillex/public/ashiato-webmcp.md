@@ -42,17 +42,18 @@ tags: [ashiato, webmcp, public]
          const { sku, qty } = record.before as { sku: string; qty: number };
          setQty(sku, qty);
        },
-       // Someone else may have changed the line since: never put back a stale value.
-       canRevert: record => {
-         const { sku, qty } = record.after as { sku: string; qty: number };
-         return (cart.get(sku)?.qty ?? 0) === qty || "This changed since. Change it by hand.";
+       // Someone else may have changed the line since: the live value, shaped like `after`.
+       // The ledger refuses the undo when it differs, so a stale value is never put back.
+       current: record => {
+         const { sku } = record.after as { sku: string; qty: number };
+         return { sku, qty: cart.get(sku)?.qty ?? 0 };
        },
      },
    );
    ```
    - `describe(args)` is site-written text and the `before`. No `before`, no undo. It also validates: if it throws, the agent gets the message and nothing is recorded.
    - For an irreversible tool, `describe` can return `expiresAt` so an unanswered request does not wait forever.
-   - Optional: `after(args)` to freeze what is approved, `creates`, `undoForMs`, `canRevert`.
+   - Optional: `after(args)` to freeze what is approved, `creates`, `undoForMs`, `canRevert`. A reversible tool with neither `current` nor `canRevert` logs a console warning: an undo could overwrite the person's later edits.
    - `execute` gets the record's `after`: the call's arguments, or what `after(args)` returned. It can return a string, `{ content: [{ type: "text", text }] }`, any JSON value or nothing. For a reversible tool the agent gets that plus "Applied, can be undone.". A throw refuses the call and nothing is stored.
    - `wrapTool<A, F>`: `A` is the agent's arguments, which `describe` and `after` get. `F` is what `after` returns and `execute` gets; it defaults to `A`. Give both when `after` returns another shape, as for a remove tool whose record keeps the line's quantity:
      ```ts
@@ -66,9 +67,9 @@ tags: [ashiato, webmcp, public]
            if (!product || !line) throw new Error(`${sku} is not in the cart`);
            return { target: { id: `line-${sku}`, label: product.name }, before: { sku, qty: line.qty }, summary: `Remove ${product.name}` };
          },
-         after: ({ sku }) => ({ sku, qty: 0 }), // so `canRevert` can check the line is still gone
+         after: ({ sku }) => ({ sku, qty: 0 }), // so `current` can check the line is still gone
          revert, // shared with set_quantity: puts `before` back
-         canRevert,
+         current: ({ sku }) => ({ sku, qty: cart.get(sku)?.qty ?? 0 }),
        },
      );
      ```
@@ -122,7 +123,7 @@ If every page change is a full page load (Shopify and other multi-page sites), t
 2. On load: make the ledger and wrap every tool first (that registers the actions), then `ledger.import(records, { running })`, then `bridge.resume()` if it was running, then `connect()` and `register()`.
 3. Drop a stored run older than about 30 minutes: it's the past, not the run the person is in.
 4. `export()` holds the latest run plus anything from earlier runs still waiting for the person. Earlier runs' applied changes are not carried, so they can't be undone on the next page.
-5. Save your site's own state too (the cart), and restore it before `import()`: `revert` and `canRevert` read it.
+5. Save your site's own state too (the cart), and restore it before `import()`: `revert`, `current` and `canRevert` read it.
 
 ## What tools return
 

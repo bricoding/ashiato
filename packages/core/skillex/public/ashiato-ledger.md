@@ -38,7 +38,7 @@ tags: [ashiato, core, public]
    - `read`: logged only.
    - `reversible`: needs `apply` and `revert`. Applied now, status `applied`.
    - `irreversible`: needs `apply` (`register` throws without it). Held as `pending`; `record()` never applies it, `confirm()` does.
-   - Optional: `creates: true` (undoing it also undoes later records on the same target), `undoForMs`, `canRevert(record)`.
+   - Optional: `creates: true` (undoing it also undoes later records on the same target), `undoForMs`, `current(record)`, `canRevert(record)`.
    - `target.id` names exactly the thing `before` describes (one cart line, not the whole cart).
    - With `@ashiato/webmcp`, `bridge.wrapTool` registers the tool's action for you. Don't also call `register` for it: a second registration of the same action throws.
 3. Start a run, record each change, end the run.
@@ -56,14 +56,15 @@ tags: [ashiato, core, public]
    `record()` throws, and stores nothing, with no running run, an unregistered action (reads too), a missing summary, a failed `apply`, or a run that is already final (an action in it was confirmed; call `startBatch()` for a new run).
 4. Undo and keep are the person's. `ledger.revert(id)`, `revertAll()` and `keep(id)` return `{ ok }`; `revertAll()` also returns `reverted`, and `ok: false` with `reverted > 0` means it stopped part way. A refusal has a `reason` for display. Branch on `ok`, never on the wording.
    - Undo goes in order per target: an older change can't be undone while a later change to the same `target.id` stands ("Undo that change first"). Undo the newer one first; `revertAll()` already goes newest first.
-   - The ledger only sees its own records. If the person or anything else can change the thing too, add `canRevert` so an undo never puts back a stale `before`:
+   - The ledger only sees its own records. If the person or anything else can change the thing too, add `current` so an undo never puts back a stale `before`. It returns the live value in the same shape as `record.after`; the ledger refuses the undo when it differs:
      ```ts
-     // `after` is `unknown`: read it as the shape you recorded.
-     canRevert: r => {
-       const { sku, qty } = r.after as { sku: string; qty: number };
-       return (cart.get(sku)?.qty ?? 0) === qty || "This changed since. Change it by hand.";
+     // Same shape as the `after` you recorded.
+     current: r => {
+       const { sku } = r.after as { sku: string; qty: number };
+       return { sku, qty: cart.get(sku)?.qty ?? 0 };
      },
      ```
+     Use `canRevert(record)` for any other precondition (`true` lets the undo run, a string is the reason it can't).
    - `keep(id)` works only on a flagged, `applied` record. Flag one by passing `flag: { reason }` to `record()`.
 5. Give an irreversible action an `expiresAt` (pass it to `record()`) so an unanswered request does not wait forever.
 6. Optional: add `describe(input)` to a handler. It returns site-written `summary`, `beforeText` and `afterText`, so the person never reads agent-written text.
@@ -102,7 +103,7 @@ Ashiato holds the action; your site's own page lets the person approve it. Get t
 - Reading the page to work out what an agent changed. Read the records.
 - Lowering a registered risk from a call or from an agent's arguments.
 - A `reversible` action with a `revert` that cannot restore `before`.
-- Leaving out `canRevert` for a value the person can also edit: the undo would write over their edit.
+- Leaving out `current` (or `canRevert`) for a value the person can also edit: the undo would write over their edit.
 - A confirm button an agent could press.
 - Retrying a real server call without using the record `id` as the idempotency key.
 - Handlers that never settle. Set `stepTimeoutMs` on the ledger.

@@ -104,7 +104,9 @@ export function crmTools(bridge: Bridge, store: Store) {
 
     if (!d) return "That deal is gone, so there is nothing to undo here.";
 
-    return d[field] === value ? true : `${d.name} changed since. Undo the later change first, or change it by hand.`;
+    return d[field] === value
+      ? true
+      : `${d.name} has changed since. Undo would overwrite that change, so it was left as it is.`;
   };
 
   type MoveArgs = { id: string; stage: Stage };

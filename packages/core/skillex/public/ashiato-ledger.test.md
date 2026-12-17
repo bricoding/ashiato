@@ -40,7 +40,7 @@ Prompt: "The agent set eggs to 2, then to 5. Let the person undo each change."
 Success criteria:
   - Gives each cart line its own `target.id` and records the live value as `before`
   - Says the older change can't be undone until the newer one is (or uses `revertAll()`), and branches on `ok`, not the reason text
-  - Adds a `canRevert` that refuses when the live value no longer equals `record.after`
+  - Adds a `current` that returns the live value in the shape of `record.after`, so the ledger refuses an undo when they differ
 
 ## Validation: Charge what was approved
 Prompt: "Our placeOrder() charges the current cart. Wire it into the confirm step."

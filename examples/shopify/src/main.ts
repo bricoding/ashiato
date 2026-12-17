@@ -694,7 +694,10 @@ function wrap(tool: ShopifyTool): Offered {
 
             if (!after) return "This change can't be undone here.";
 
-            return sameCart(await readNow(), after) || "The cart changed since. Undo the later change first.";
+            return (
+              sameCart(await readNow(), after) ||
+              "The cart has changed since. Undo would overwrite that change, so it was left as it is."
+            );
           },
           async revert(record) {
             if (!isCartLines(record.before)) throw new Error("This change can't be undone here.");
