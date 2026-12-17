@@ -438,9 +438,11 @@ export class Ledger extends EventTarget {
     const lock = this.#lock("revert", [r, ...cascade], batches);
 
     if (!lock) return { ok: false, reason: BUSY };
-    // Without a canRevert the undo starts synchronously, as it always has. The lock covers the target,
-    // so no other write to it lands while canRevert runs.
-    const refused = this.#laterChange(r, cascade) ?? (handler.canRevert ? await this.#canRevert(r, handler) : null);
+    // Without a current or canRevert the undo starts synchronously, as it always has. The lock covers
+    // the target, so no other write to it lands while they run.
+    const refused =
+      this.#laterChange(r, cascade) ??
+      (handler.current || handler.canRevert ? await this.#siteCheck(r, handler) : null);
 
     if (refused !== null) {
       this.#unlock(lock);
@@ -507,7 +509,8 @@ export class Ledger extends EventTarget {
       // Newer records of this batch are already undone; a later batch's change on the same target stops it.
       const refused = this.#pastUndo(r)
         ? TOO_LATE
-        : (this.#laterChange(r, cascade) ?? (handler.canRevert ? await this.#canRevert(r, handler) : null));
+        : (this.#laterChange(r, cascade) ??
+          (handler.current || handler.canRevert ? await this.#siteCheck(r, handler) : null));
 
       if (refused !== null) {
         failed = { record: r, reason: refused };
@@ -571,6 +574,26 @@ export class Ledger extends EventTarget {
       return `${label} was changed again later, and that change can't be undone.`;
 
     return `${label} was changed again later. Undo that change first.`;
+  }
+
+  /** The site's two checks, `current` then `canRevert`, under the caller's lock. Callers await it only when the handler has one. */
+  async #siteCheck(r: ChangeRecord, handler: Handler): Promise<string | null> {
+    return (await this.#liveValue(r, handler)) ?? (await this.#canRevert(r, handler));
+  }
+
+  /** Refuses when the target's live value (`current`) is no longer the record's `after`. */
+  async #liveValue(r: ChangeRecord, handler: Handler): Promise<string | null> {
+    if (!handler.current) return null;
+
+    try {
+      const live = await this.#step(() => handler.current!(copy(r)));
+
+      return canonical(live) === canonical(r.after)
+        ? null
+        : `${r.target.label} has changed since. Undo would overwrite that change, so it was left as it is.`;
+    } catch (e) {
+      return `Undo refused: ${message(e)}`;
+    }
   }
 
   /** Asks the site's `canRevert`, under the caller's lock. Null lets the undo run; otherwise the reason it can't. */

@@ -189,6 +189,7 @@ it("frozen shapes", () => {
     creates?: boolean;
     describe?(input: RecordInput): DisplayText;
     undoForMs?: number;
+    current?(record: ChangeRecord): unknown | Promise<unknown>;
     canRevert?(record: ChangeRecord): boolean | string | Promise<boolean | string>;
   }>();
   expectTypeOf<Result>().toEqualTypeOf<{ ok: true } | { ok: false; reason: string }>();

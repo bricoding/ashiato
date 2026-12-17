@@ -101,7 +101,7 @@ export function groceryTools(bridge: Bridge, store: Store, opts: ToolOptions = {
     if (!line) return `${name} is no longer in the cart, so there is nothing to undo here.`;
 
     if (qty !== undefined && line.qty !== qty)
-      return `${name} changed since: it is now ${line.qty}. Undo the later change first, or change it by hand.`;
+      return `${name} has changed since (it is now ${line.qty}). Undo would overwrite that change, so it was left as it is.`;
 
     return true;
   };

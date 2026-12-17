@@ -44,8 +44,8 @@ interface LedgerOptions {
 | `startBatch(intent, actor: Actor)` | `Batch` | Ends a running batch first. Drops `actor.operator`. |
 | `endBatch()` | `void` | No-op if none is running. |
 | `record(input: RecordInput)` | `Promise<ChangeRecord>` | Applies per policy. Throws (and stores nothing) without a running batch, in a final batch, for an unregistered action, an unknown risk, no summary, malformed `refs`, a duplicate id, a failed or timed-out `apply`, or a lock conflict with a confirm. |
-| `revert(id)` | `Promise<Result>` | The person's undo. Refused past `reversibleUntil`, when the handler's `canRevert` doesn't return `true`, or while a change on the same target that landed after it still stands (2026-12-12, "Undo in order" in SPEC.md). |
-| `revertAll(opts?: { batch?: string })` | `Promise<RevertAllResult>` | The person's "Undo all". Stops at a record past `reversibleUntil`, refused by `canRevert`, or with a later change on its target from another run, as at a failed undo. |
+| `revert(id)` | `Promise<Result>` | The person's undo. Refused past `reversibleUntil`, when the handler's `current` differs from the record's `after` (2026-12-17), when its `canRevert` doesn't return `true`, or while a change on the same target that landed after it still stands (2026-12-12, "Undo in order" in SPEC.md). |
+| `revertAll(opts?: { batch?: string })` | `Promise<RevertAllResult>` | The person's "Undo all". Stops at a record past `reversibleUntil`, refused by `current` or `canRevert`, or with a later change on its target from another run, as at a failed undo. |
 | `keep(id)` | `Result` | Marks a flagged applied record reviewed. |
 | `challenge(id)` | `{ ok: true; challenge: Challenge } \| { ok: false; reason: string }` | Single use. |
 | `confirm(id, proof: unknown)` | `Promise<Result>` | The only path to `confirmed`. |
@@ -58,7 +58,7 @@ interface LedgerOptions {
 | `export(opts?: ExportOptions)` | `ChangeRecord[]` | Redacted by `redactValues` unless `opts.redact` is given. `opts.batch` selects one batch; default is `current()`. |
 | `setActive(target: Target \| null)` | `void` | Fires `active`. |
 
-Undo limits apply to the record the person undoes (and, for `revertAll`, to each record it reaches in turn). A cascade from an undone `creates` action reverts or declines later records on the same target without checking their own `reversibleUntil` or calling their `canRevert`: their handlers are not called either.
+Undo limits apply to the record the person undoes (and, for `revertAll`, to each record it reaches in turn). A cascade from an undone `creates` action reverts or declines later records on the same target without checking their own `reversibleUntil` or calling their `current` or `canRevert`: their handlers are not called either.
 
 Plus `addEventListener`, `removeEventListener` and `dispatchEvent` from `EventTarget`. Calling `dispatchEvent` from outside is not supported.
 
@@ -138,6 +138,7 @@ interface Handler {
   creates?: boolean;
   describe?(input: RecordInput): DisplayText;
   undoForMs?: number;                 // added 2026-11-26: sets reversibleUntil = at + undoForMs; 0 or more, else register() throws
+  current?(record): unknown | Promise<unknown>;  // added 2026-12-17: live value shaped like `after`; an undo is refused when it differs
   canRevert?(record): boolean | string | Promise<boolean | string>;  // added 2026-11-26: only true lets an undo run
 }
 ```
@@ -218,6 +219,7 @@ All additive under the rules above; `test/api.test.ts` lists each one by hand.
 | 2026-11-26 | `ChangeRecord.reversibleUntil?`, `RecordInput.reversibleUntil?` (and in the `export()` allow-list) | D48 |
 | 2026-11-26 | `Handler.undoForMs?`, `Handler.canRevert?` | D48 |
 | 2026-12-05 | `Ledger.import(records, opts?: { running?: boolean })`: an optional second parameter | Run across pages (v2 test, run 7) |
+| 2026-12-17 | `Handler.current?`: the live value of the target, in the shape of `after`; `revert` and `revertAll` refuse when it differs | An undo must not overwrite a change made outside the ledger |
 | 2026-12-13 | `ChangeRecord.confirmedAfterSeq?`: set when a record is confirmed; `import()` uses it to keep the order changes landed in | Undo in order (review of the 2026-12-12 break) |
 
 ## Removals before 0.1.0 (D69)

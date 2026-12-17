@@ -123,6 +123,14 @@ export interface Handler {
   /** How long after `at` a reversible record of this action can be undone. Sets `reversibleUntil`. */
   undoForMs?: number;
   /**
+   * The live value of the record's target, in the same shape as `record.after`. Before an undo (and each
+   * step of `revertAll`), after the later-change check and before `canRevert`, the ledger compares it with
+   * `after`; if they differ, something outside the ledger (the person's own edit) changed the target
+   * since, and the undo is refused. A throw or a timeout refuses too. Not called for cascaded records.
+   */
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- the site's live value: any shape `after` has, compared by content
+  current?(record: ChangeRecord): unknown | Promise<unknown>;
+  /**
    * Called before `revert` (and each step of `revertAll`) under the same lock, e.g. to refuse an undo
    * the person's later edits would conflict with. Only `true` lets the undo run; `false` or a string
    * (the reason, shown to the person) refuses, and so does a throw.
