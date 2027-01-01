@@ -197,8 +197,8 @@ importers:
         version: link:../core
     devDependencies:
       '@storybook/web-components':
-        specifier: 10.6.8
-        version: 10.6.8(lit@3.3.3)(storybook@10.6.8(@types/react@19.3.0)(react@19.3.1))
+        specifier: 11.1.2
+        version: 11.1.2(lit@3.3.3)(storybook@10.6.8(@types/react@19.3.0)(react@19.3.1))(typescript@7.0.2)
       '@storybook/web-components-vite':
         specifier: 10.6.8
         version: 10.6.8(lit@3.3.3)(storybook@10.6.8(@types/react@19.3.0)(react@19.3.1))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(yaml@2.9.1))
@@ -340,7 +340,7 @@ importers:
         version: 7.0.2
       vitepress:
         specifier: 1.6.4
-        version: 1.6.4(@algolia/client-search@5.65.0)(@types/node@26.6.6)(lightningcss@1.33.0)(postcss@8.5.33)(search-insights@2.17.3)(typescript@7.0.2)
+        version: 1.6.4(@algolia/client-search@5.65.0)(@types/node@26.6.6)(lightningcss@1.33.0)(postcss@8.5.35)(search-insights@2.17.3)(typescript@7.0.2)
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@26.6.6)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(yaml@2.9.1))
@@ -1838,6 +1838,13 @@ packages:
       lit: ^2.0.0 || ^3.0.0
       storybook: ^10.6.8
 
+  '@storybook/web-components@11.1.2':
+    resolution: {integrity: sha512-38o4jBbXDtohnwd2iHDY8WH6jX6+p7ScmeGbswxppdS94cbKASoAzxggpx885x7TPFS8qRQaW7SoeMYd9XpOnw==}
+    peerDependencies:
+      lit: ^2.0.0 || ^3.0.0
+      storybook: ^11.1.2
+      typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
+
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
     engines: {node: '>=18'}
@@ -2161,6 +2168,15 @@ packages:
   '@vueuse/shared@12.8.2':
     resolution: {integrity: sha512-dznP38YzxZoNloI0qpEfpkms8knDtaoQ6Y/sfS0L7Yki4zh40LFHEhur0odJC6xTHG5dxWVPiUWBXn+wCG2s5w==}
 
+  '@wc-toolkit/cem-generator-lit@0.1.27':
+    resolution: {integrity: sha512-Nf8fZjy7lXXM3UkpIkDgCUksvcAnE1/plagl1UW5sj/Gq2K9S4kebdd405hMuQSLZGhoTJBAZr6IKsXOOJKbsA==}
+
+  '@wc-toolkit/cem-generator-utils@0.1.8':
+    resolution: {integrity: sha512-5GL/PhRI3YPoA/KiekYOwaWRfwLRQ6Bw3urVqrqJKXhxSx1vCg0NsA97qLbXmnP1iknrCe1pqO9lYmntVXJKRQ==}
+
+  '@wc-toolkit/cem-generator@0.2.10':
+    resolution: {integrity: sha512-CtPmduY6ex5eLW6aXJ1BkgTAZ6ZGsxbJfJatIkZqZd9XctbD6EQ+cHUl7jKmO6RXxtW8q8QQENp9HUSQBm8N8Q==}
+
   '@webcontainer/env@1.1.1':
     resolution: {integrity: sha512-6aN99yL695Hi9SuIk1oC88l9o0gmxL1nGWWQ/kNy81HigJ0FoaoTXpytCj6ItzgyCEwA9kF1wixsTuv5cjsgng==}
 
@@ -2302,6 +2318,9 @@ packages:
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+
+  custom-elements-manifest@2.1.0:
+    resolution: {integrity: sha512-4TU+YhBQpCGYWonsZVTOPx6aYJXenOiSRT7TNGvDB7ipa4SZSJKed1DYXG77XKL9JFZ86sDSDVkwgv1mqw3V3A==}
 
   deep-eql@5.0.2:
     resolution: {integrity: sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q==}
@@ -2776,6 +2795,10 @@ packages:
     resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
     engines: {node: ^10 || ^12 || >=14}
 
+  postcss@8.5.35:
+    resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
+    engines: {node: ^10 || ^12 || >=14}
+
   preact@10.29.8:
     resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
     peerDependencies:
@@ -2901,6 +2924,10 @@ packages:
     resolution: {integrity: sha512-xj+WrAkyv5Qp+t7r9N5HvCBu7g1qOe6CKRNpq22X1GGcPEQADFU54v5qsPVs3/vrUFQ7XivFrcAVKA2stI0kWA==}
     engines: {node: '>=0.10.0'}
 
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
+    engines: {node: '>=6.0.0'}
+
   source-map@0.6.1:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
     engines: {node: '>=0.10.0'}
@@ -3021,6 +3048,11 @@ packages:
 
   typescript@5.6.1-rc:
     resolution: {integrity: sha512-E3b2+1zEFu84jB0YQi9BORDjz9+jGbwwy1Zi3G0LUNw7a7cePUrHMRNy8aPh53nXpkFGVHSxIZo5vKTfYaFiBQ==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
+  typescript@6.0.3:
+    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
     hasBin: true
 
@@ -4446,6 +4478,16 @@ snapshots:
       tiny-invariant: 1.3.3
       ts-dedent: 2.3.0
 
+  '@storybook/web-components@11.1.2(lit@3.3.3)(storybook@10.6.8(@types/react@19.3.0)(react@19.3.1))(typescript@7.0.2)':
+    dependencies:
+      '@wc-toolkit/cem-generator': 0.2.10
+      '@wc-toolkit/cem-generator-lit': 0.1.27
+      custom-elements-manifest: 2.1.0
+      lit: 3.3.3
+      storybook: 10.6.8(@types/react@19.3.0)(react@19.3.1)
+      ts-dedent: 2.3.0
+      typescript: 7.0.2
+
   '@testing-library/dom@10.4.2':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -4767,6 +4809,22 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
+  '@wc-toolkit/cem-generator-lit@0.1.27':
+    dependencies:
+      '@wc-toolkit/cem-generator': 0.2.10
+      '@wc-toolkit/cem-generator-utils': 0.1.8
+      typescript: 6.0.3
+
+  '@wc-toolkit/cem-generator-utils@0.1.8':
+    dependencies:
+      typescript: 6.0.3
+
+  '@wc-toolkit/cem-generator@0.2.10':
+    dependencies:
+      '@wc-toolkit/cem-generator-utils': 0.1.8
+      postcss: 8.5.35
+      typescript: 6.0.3
+
   '@webcontainer/env@1.1.1': {}
 
   ajv@8.20.0:
@@ -4908,6 +4966,8 @@ snapshots:
   css.escape@1.5.1: {}
 
   csstype@3.2.4: {}
+
+  custom-elements-manifest@2.1.0: {}
 
   deep-eql@5.0.2: {}
 
@@ -5409,6 +5469,12 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.3
 
+  postcss@8.5.35:
+    dependencies:
+      nanoid: 3.3.20
+      picocolors: 1.1.1
+      source-map-js: 1.3.0
+
   preact@10.29.8: {}
 
   pretty-format@27.5.1:
@@ -5566,6 +5632,8 @@ snapshots:
 
   source-map-js@1.2.3: {}
 
+  source-map-js@1.3.0: {}
+
   source-map@0.6.1: {}
 
   space-separated-tokens@2.0.2: {}
@@ -5677,6 +5745,8 @@ snapshots:
 
   typescript@5.6.1-rc: {}
 
+  typescript@6.0.3: {}
+
   typescript@7.0.2:
     optionalDependencies:
       '@typescript/typescript-aix-ppc64': 7.0.2
@@ -5766,7 +5836,7 @@ snapshots:
       fsevents: 2.3.3
       yaml: 2.9.1
 
-  vitepress@1.6.4(@algolia/client-search@5.65.0)(@types/node@26.6.6)(lightningcss@1.33.0)(postcss@8.5.33)(search-insights@2.17.3)(typescript@7.0.2):
+  vitepress@1.6.4(@algolia/client-search@5.65.0)(@types/node@26.6.6)(lightningcss@1.33.0)(postcss@8.5.35)(search-insights@2.17.3)(typescript@7.0.2):
     dependencies:
       '@docsearch/css': 3.8.2
       '@docsearch/js': 3.8.2(@algolia/client-search@5.65.0)(search-insights@2.17.3)
@@ -5787,7 +5857,7 @@ snapshots:
       vite: 5.4.21(@types/node@26.6.6)(lightningcss@1.33.0)
       vue: 3.5.46(typescript@7.0.2)
     optionalDependencies:
-      postcss: 8.5.33
+      postcss: 8.5.35
     transitivePeerDependencies:
       - '@algolia/client-search'
       - '@types/node'
