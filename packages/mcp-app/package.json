@@ -16,13 +16,13 @@
   "dependencies": {
     "@ashiato/core": "workspace:*",
     "@ashiato/elements": "workspace:*",
-    "@modelcontextprotocol/ext-apps": "2.0.4"
+    "@modelcontextprotocol/ext-apps": "2.2.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "ajv": "^8.20.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "@types/node": "^26.6.12",
+    "ajv": "^8.21.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

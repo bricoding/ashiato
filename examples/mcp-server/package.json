@@ -17,18 +17,18 @@
     "@ashiato/mcp-app": "workspace:*",
     "@ashiato/remote": "workspace:*",
     "@ashiato/webmcp": "workspace:*",
-    "@modelcontextprotocol/client": "2.4.0",
-    "@modelcontextprotocol/ext-apps": "2.0.4",
-    "@modelcontextprotocol/server": "2.4.0",
-    "@simplewebauthn/server": "^14.1.0",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@simplewebauthn/server": "^14.2.1",
     "zod": "^4.2.0"
   },
   "devDependencies": {
     "@ashiato/verify": "workspace:*",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }
